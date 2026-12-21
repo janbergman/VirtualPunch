@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>VirtualPunch – orientering på egen hand</title>
+<meta name="description" content="Hämta kontrollpunkter från Livelox som GPX, skriv ut din bana och få en signal från EasyTrails vid kontrollerna. Skapa även en karta för kontrollplock.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='white'/%3E%3Cpath d='M1 31L31 1V31Z' fill='%23ff682d'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--ink:#172f33;--muted:#597073;--line:#dce4e2;--green:#00695b;--tint:#e5f4ed;--orange:#f6632b;--shadow:0 2px 6px #143c3107}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f3;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select,input[type=date],input[type=checkbox]{cursor:pointer}
+button,input:not([type=checkbox]),select{background:white;border:1px solid #cdd9d6;border-radius:8px;min-height:39px;padding:7px 10px}
+button{font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.25;transition:background .15s}
+button:hover:enabled{background:#f0f7f4;border-color:#94b3aa}
+button:active:enabled{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--green);color:white;border-color:transparent;padding-inline:18px}
+.primary:hover:enabled{background:#005549}
+button.flat{background:transparent;border-color:transparent;color:var(--green)}
+:focus-visible{outline:3px solid #ea842d;outline-offset:2px}
+[hidden]{display:none!important}
+svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+header{background:#103937;color:white}
+.wrap{width:min(100%,1700px);margin:auto;padding-inline:clamp(12px,2.1vw,36px)}
+header .wrap,.row,.heading,footer{display:flex;align-items:center;gap:10px}
+header .wrap{min-height:68px}
+h1,h2,p{margin:0}
+h1{font-size:22px;letter-spacing:-.7px;font-weight:650}
+h1 span{color:#a7dbcb;font-weight:450}
+.brand{height:35px;width:35px;stroke:none}
+.push{margin-left:auto}
+header button{color:white;background:#ffffff0b;border-color:#ffffff40;font-size:13px;min-height:36px}
+header button:hover:enabled{background:#ffffff22}
+main{padding-block:20px 10px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:0}
+#filters{display:grid;grid-template-columns:1fr 1fr .75fr 1.08fr 1fr auto;align-items:end;gap:14px;padding:15px 19px 18px;margin-bottom:17px}
+label{min-width:0}
+#filters label,dialog label{display:grid;gap:5px;font-weight:550;font-size:13px}
+#filters input,#filters select,dialog input{width:100%;font-size:14px;font-weight:400;height:41px}
+#filters button{min-height:41px}
+.workspace{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1.15fr);gap:17px;min-height:584px;height:calc(100dvh - 260px)}
+#mapCard,.results,.panel{display:flex;flex-direction:column;min-width:0;min-height:0}
+.results{gap:17px}
+.panel{flex:1}
+.heading{padding:14px 17px;border-bottom:1px solid var(--line);min-height:54px}
+h2{font-size:17px;letter-spacing:-.3px;font-weight:650}
+.heading>svg{color:var(--green);width:21px;height:21px}
+small,.dim,footer{color:var(--muted);font-size:13px}
+.count{border-radius:6px;min-width:25px;padding:2px 7px;text-align:center;background:#edf3f0;color:#3c5c58;font-weight:600;font-size:12px}
+#coords{font-variant-numeric:tabular-nums;font-size:12px;display:block}
+#place{font-size:16px}
+#mapCard{overflow:hidden}
+#map{position:relative;overflow:hidden;isolation:isolate;flex:1;cursor:crosshair;touch-action:none;background:#dfeae5}
+#map:focus-visible{outline-offset:-3px}
+#tiles,#overlay{position:absolute;inset:0;pointer-events:none}
+#tiles img{position:absolute;width:256px;height:256px;user-select:none}
+#overlay{width:100%;height:100%}
+.zoom{position:absolute;top:14px;left:14px;display:grid;gap:1px;padding:2px;background:#fff;border-radius:9px;box-shadow:0 2px 9px #0f292633}
+.zoom button{min-height:33px;width:34px;padding:0;border:none}
+.zoom button+button{border-top:1px solid #dfe5e3;border-radius:0}
+.zoom button:last-child{border-radius:0 0 7px 7px}
+#back{position:absolute;top:14px;right:14px;box-shadow:0 2px 9px #0f292633}
+.credit,#scale,#tileErr{position:absolute;background:#fffffff0;padding:2px 6px;font-size:10px;bottom:0;right:0}
+.credit a{color:var(--ink)}
+#scale{bottom:22px;left:12px;right:auto;border:2px solid #233d40;border-top:0;text-align:center;font-size:11px;font-weight:600}
+#tileErr{bottom:46px;left:12px;right:auto;color:#85360e;font-size:12px}
+.mapfoot,.actions{border-top:1px solid var(--line);padding:11px 14px;display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+.mapfoot{color:var(--muted);min-height:45px}
+.actions button,.heading button{font-size:13px;min-height:35px}
+.actions button svg{width:16px;height:16px}
+.actions button.primary{padding-inline:13px}
+.content{overflow:auto;flex:1;position:relative;min-height:0}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100%;padding:14px;gap:4px;color:var(--muted);font-size:13px}
+.empty b{font-size:15px;color:var(--ink);font-weight:600}
+.empty svg{width:31px;height:31px;color:#71938c;stroke-width:1.45;margin-bottom:5px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;color:#526b69;font-weight:600;background:#f5f8f6;position:sticky;top:0;z-index:1;white-space:nowrap}
+td,th{padding:9px 10px;border-bottom:1px solid #e8eeeb}
+td:first-child,th:first-child{padding-left:17px}
+td:last-child,th:last-child{padding-right:17px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f5f9f7}
+tbody tr.selected{background:var(--tint);box-shadow:inset 4px 0 var(--green)}
+tr:focus-visible{outline-offset:-3px}
+td b{display:block;font-weight:600;overflow-wrap:anywhere}
+td small{font-size:12px;display:block}
+td.number,th.number{text-align:right;white-space:nowrap}
+td .lock{color:#a74b13}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--green);margin:0;vertical-align:middle}
+#chosen{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+#variants{max-width:38%;white-space:nowrap}
+#variantLabel{overflow:hidden;text-overflow:ellipsis}
+footer{padding:12px 3px 4px;line-height:1.4}
+#status{overflow-wrap:anywhere}
+.error{color:#a23716}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);border-radius:9px;padding:12px 20px;box-shadow:0 3px 15px #21353226;background:#153e39;color:white;width:max-content;max-width:90vw;z-index:3}
+#toast.error{background:#943713}
+dialog{padding:22px;border:none;border-radius:15px;box-shadow:0 14px 70px #112c2855;color:inherit;width:min(470px,94vw);max-height:85dvh}
+dialog::backdrop{background:#092c2b72}
+dialog h2{font-size:19px}
+dialog p,dialog label{margin:14px 0}
+dialog .row{flex-wrap:wrap}
+#options label{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}
+#options{max-height:48dvh;overflow:auto;margin-block:12px;border-block:1px solid var(--line)}
+@media(max-width:1120px){
+.workspace{grid-template-columns:minmax(0, .8fr) minmax(0,1fr)}
+.actions{gap:5px;padding:9px}.actions button{padding-inline:8px}
+#filters{gap:9px;padding-inline:13px}
+#filters button{padding-inline:11px}
+}
+@media(max-width:950px){
+#filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.workspace{height:auto;grid-template-columns:1fr}
+#mapCard{height:clamp(390px,58dvh,580px)}
+.panel{flex:none}.content{flex:auto;min-height:145px;max-height:360px}.empty{min-height:145px}
+}
+@media(max-width:590px){
+header .wrap{gap:5px;min-height:58px}.brand{width:28px}h1{font-size:18px}header button{font-size:12px;padding:6px}
+main{padding-top:12px}#filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+#filters input,#filters select{padding-inline:6px}
+#filters button{font-size:13px;padding:6px;gap:4px}
+.heading{padding:10px 12px;gap:7px}h2{font-size:16px}.heading button{padding:7px}
+.actions{gap:7px}.actions button{flex:auto}#variants{max-width:100%}
+td,th{padding:8px;font-size:12px}td:first-child,th:first-child{padding-left:10px}
+#mapCard{height:430px}.mapfoot{font-size:12px}.workspace,.results{gap:12px}
+}
+#plotDialog{width:min(1360px,96vw);max-width:96vw;height:min(960px,94dvh);max-height:94dvh;padding:0}
+#plotDialog[open]{display:flex;flex-direction:column}
+#plotDialog .heading{flex-wrap:wrap}
+.plotLayout{display:grid;grid-template-columns:315px minmax(0,1fr);flex:1;min-height:0}
+.plotSettings{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.plotSettings label,.plotSettings p{margin:0}
+.plotSettings label{gap:6px}
+.plotSettings .row>*{flex:1}
+.plotFile{display:flex;align-items:center;text-align:left;justify-content:space-between;font-size:13px;font-weight:400;padding:10px}
+.plotFile span{overflow-wrap:anywhere}
+.plotFile b{color:var(--green);white-space:nowrap}
+#plotStatus{font-size:13px;overflow-wrap:anywhere}
+.plotView{min-height:0;display:flex;flex-direction:column;background:#e6ece9}
+.plotBar{display:flex;gap:5px;align-items:center;padding:8px 12px;color:#405c57;font-size:13px;flex-wrap:wrap}
+.plotBar button{padding:5px 10px;min-height:32px}
+#paper{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:contain}
+#paper canvas{display:block;flex:none;margin:auto;box-shadow:0 2px 6px #19332c26;cursor:zoom-in}
+#paper canvas.large{cursor:zoom-out}
+#paperEmpty{margin:auto;padding:20px;text-align:center;color:var(--muted)}
+@media(max-width:720px){
+header .wrap{flex-wrap:wrap;padding-block:10px}#drawMap{flex-basis:100%}
+.plotLayout{display:flex;flex-direction:column;overflow:auto}
+.plotSettings{flex:none;padding:12px;gap:10px}
+.plotView{flex:1 0 52dvh}
+#plotDialog h2{font-size:15px}
+#plotDialog .heading{padding:8px}
+}
+.intro{display:flex;align-items:center;gap:28px;padding:2px 0 19px}
+.intro h2{font-size:clamp(22px,2.1vw,32px);line-height:1.18;letter-spacing:-.8px}
+.intro p{font-size:15px;line-height:1.5;margin:6px 0 0;color:#405c57}
+.courseArt{width:218px;height:68px;color:#a7126a;margin-left:auto;flex-shrink:0;stroke-width:2.4}
+main{padding-top:17px}
+.workspace{height:calc(100dvh - 345px)}
+.guide{margin:12px 0 8px;scroll-margin-top:16px;overflow:hidden}
+.guide summary{display:flex;align-items:center;gap:12px;padding:16px 19px;cursor:pointer;font-size:17px;letter-spacing:-.2px;font-weight:650;list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary svg:last-child{margin-left:auto}
+.guide[open] summary svg:last-child{transform:rotate(180deg)}
+.guide summary:hover{color:var(--green)}
+.guide summary:focus-visible{outline-offset:-3px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;list-style:none;margin:0;padding:5px 19px 22px;counter-reset:step}
+.steps li{counter-increment:step}
+.steps h3{margin:0 0 9px;display:flex;align-items:center;gap:9px;font-size:16px;letter-spacing:-.2px}
+.steps h3:before{content:counter(step);background:var(--tint);color:var(--green);display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;font-size:14px}
+.steps p{color:#344f50;line-height:1.6;margin:0 0 8px}
+.guide a,.notice a{color:var(--green);font-weight:550;text-underline-offset:3px}
+.notice{font-size:13px;color:var(--muted);padding:10px 0;max-width:1060px}
+.guide .notice{max-width:none;padding:14px 19px;background:#f7faf8;border-top:1px solid var(--line)}
+.guide .notice p+p{margin-top:7px}
+@media(max-width:1100px){.steps{grid-template-columns:1fr 1fr}.courseArt{width:155px}}
+@media(max-width:950px){.workspace{height:auto}.courseArt{display:none}}
+@media(max-width:640px){.steps{grid-template-columns:1fr}.intro p{font-size:14px}.intro{padding-bottom:14px}.guide summary{font-size:15px}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h10a3 3 0 0 0 0-6H6a3 3 0 0 1 0-6h10"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-9H4v15h15v-6"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap">
+<svg class="brand" viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="3" width="31" height="30" fill="#fff" rx="5"/><path d="M3.3 31.5 31.5 4.4Q33 6 33 8v20a5 5 0 0 1-5 5H7q-2.4 0-3.7-1.5" fill="#ff682d"/></svg>
+<h1>Virtual<span>Punch</span></h1>
+<button id="help" class="push" aria-controls="guide">Så gör du</button>
+<button id="drawMap"><svg><use href="#target"/></svg>Rita GPX-kontroller på KMZ-karta</button>
+</div></header>
+<main class="wrap">
+<section class="intro">
+<div><h2>Spring en tidigare bana på egen hand</h2>
+<p>Träna med en utskriven karta och en mobil som plingar vid kontrollerna. Hämta banan från Livelox och använd EasyTrails GPS för ljudsignalen.</p></div>
+<svg class="courseArt" viewBox="0 0 218 68" aria-hidden="true">
+<path d="M5 34 8 60 29 44Z M29 44 66 18 M86 18 123 48 M143 48 186 24"/>
+<circle cx="76" cy="15" r="10"/><circle cx="133" cy="52" r="10"/><circle cx="199" cy="19" r="13"/><circle cx="199" cy="19" r="9"/>
+</svg>
+</section>
+<form id="filters" class="card">
+<label>Från<input type="date" id="from"></label>
+<label>Till<input type="date" id="to"></label>
+<label>Radie (km)<input type="number" id="radius" min="1" max="500" step="any" value="50" required></label>
+<label>Sortera efter<select id="sort"><option value="time">Starttid</option><option value="duration">Varaktighet</option><option value="distance">Avstånd</option><option value="participantCount">Deltagare</option></select></label>
+<label>Ordning<select id="order"><option value="ascending">Stigande</option><option value="descending">Fallande</option></select></label>
+<button id="go" class="primary"><svg><use href="#search"/></svg>Sök evenemang</button>
+</form>
+<div class="workspace">
+<section class="card" id="mapCard">
+<div class="heading"><svg><use href="#pin"/></svg><div><h2 id="place">Stockholm</h2><small id="coords"></small></div>
+<button class="push" id="locate"><svg><use href="#target"/></svg>Min position</button></div>
+<div id="map" tabindex="0" aria-label="Karta. Flytta med piltangenterna, zooma med plus och minus, välj mitten med Enter.">
+<div id="tiles"></div><canvas id="overlay"></canvas>
+<div class="zoom"><button id="plus" aria-label="Zooma in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="minus" aria-label="Zooma ut"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="fitMap" title="Visa hela området" aria-label="Visa hela området"><svg><use href="#fit"/></svg></button></div>
+<button id="back" hidden>Visa sökområde</button>
+<div id="scale"></div><div id="tileErr" hidden>Kartbilderna kunde inte hämtas.</div>
+<div class="credit">© <a target="_blank" rel="noopener" href="https://opentopomap.org/">OpenTopoMap</a> (CC BY-SA) · © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · SRTM</div>
+</div>
+<div class="mapfoot"><span id="hint"></span><span class="push" id="zoomLevel"></span></div>
+</section>
+<div class="results">
+<section class="card panel">
+<div class="heading"><svg><use href="#cal"/></svg><h2>Evenemang</h2><span class="count" id="nEvents">0</span><button class="push flat" id="viewEvent" disabled>Livelox<svg><use href="#open"/></svg></button></div>
+<div class="content" id="events"></div>
+<div class="actions">
+<button id="classesBtn" disabled>Hämta klasser</button>
+<button id="saveAll" class="primary" disabled><svg><use href="#down"/></svg>Spara alla kontroller som GPX</button>
+</div>
+</section>
+<section class="card panel">
+<div class="heading"><svg><use href="#route"/></svg><h2>Klasser</h2><span class="count" id="nClasses">0</span><small class="push" id="chosen"></small></div>
+<div id="classes" class="content"></div>
+<div class="actions"><button id="variants" disabled><span id="variantLabel">Välj bana</span><svg><use href="#chev"/></svg></button>
+<button id="viewer" class="push" disabled>Visa i Livelox<svg><use href="#open"/></svg></button>
+<button id="export" class="primary" disabled><svg><use href="#down"/></svg>Skapa GPX</button></div>
+</section>
+</div></div>
+<footer><span id="status" role="status"></span></footer>
+<details class="card guide" id="guide" open>
+<summary><svg><use href="#route"/></svg>Så tränar du med VirtualPunch<svg><use href="#chev"/></svg></summary>
+<ol class="steps">
+<li><h3>Välj din bana</h3>
+<p>Välj datum för en tidigare tävling eller träning. Klicka på kartan för att flytta sökcentrum och välj <b>Sök evenemang</b>. Markera en träff och välj <b>Hämta klasser</b>.</p>
+<p>Kryssa för en eller flera klasser. Finns flera banor kan du välja dem i menyn längst ned. Tryck på <b>Skapa GPX</b> för att spara kontrollpunkterna.</p></li>
+<li><h3>Skriv ut kartan</h3>
+<p>Välj <b>Visa i Livelox</b> för att öppna den markerade klassen. Om arrangören tillåter nedladdning, välj kartan med banan inritad. Skriv ut den och kontrollera skalan. Upprepa för varje bana du vill springa.</p>
+<a href="https://www.livelox.com/Documentation/Spectators/Viewer" target="_blank" rel="noopener">Livelox uppspelningsvy</a></li>
+<li><h3>Få en ljudsignal</h3>
+<p>För över GPX-filen till mobilen. Importera kontrollpunkterna som waypoints i <b>EasyTrails GPS</b>. Aktivera närhetslarm för punkterna, välj avstånd och testa ljudet vid starten.</p>
+<p><a href="https://apps.apple.com/se/app/easytrails-gps/id325935402" target="_blank" rel="noopener">EasyTrails för iPhone</a> · <a href="https://www.easytrailsgps.com/tutorials/how-to-import-and-follow-tracks/" target="_blank" rel="noopener">Import via wifi</a> · <a href="https://www.easytrailsgps.com/features/index.html" target="_blank" rel="noopener">Närhetslarm</a></p></li>
+<li><h3>Prova kontrollplock</h3>
+<p>Vill du ta kontrollerna i valfri ordning? Välj <b>Spara alla kontroller som GPX</b> och hämta en tom karta i KMZ-format från samma evenemang i Livelox.</p>
+<p>Öppna <b>Rita GPX-kontroller på KMZ-karta</b> högst upp. Välj filerna, granska ringarna och spara kartan som PNG för utskrift.</p></li>
+</ol>
+<div class="notice"><p>GPS-larmet visar att du är nära kontrollen. Noggrannheten kan variera. Respektera kartans användningsvillkor och kontrollera aktuella förbudsområden före träningen.</p>
+<p><b>Om dina uppgifter</b> · Kartbilder hämtas från OpenTopoMap för området som visas. Vid sökning skickas valt sökcentrum, radie och datum till Livelox via Cloudflare. GPX- och KMZ-filer du väljer behandlas lokalt i din webbläsare.</p></div>
+</details>
+<p class="notice">VirtualPunch är ett fristående träningsverktyg. Banor och kontrolluppgifter hämtas från <a href="https://www.livelox.com/?culture=sv-SE" target="_blank" rel="noopener">Livelox</a>. Tillgången till kartor och banor kan variera mellan evenemang.</p>
+</main>
+<div id="toast" hidden></div>
+<dialog id="plotDialog" aria-labelledby="plotTitle">
+<div class="heading"><svg><use href="#target"/></svg><h2 id="plotTitle">Rita GPX-kontroller på KMZ-karta</h2><button class="push flat" id="closePlot">Stäng</button></div>
+<div class="plotLayout">
+<div class="plotSettings">
+<p id="fileHint" class="dim"></p>
+<label for="chooseGpx">GPX-fil</label>
+<button id="chooseGpx" class="plotFile"><span id="gpxName">Ingen GPX-fil vald</span><b>Välj fil</b></button>
+<input id="gpxFile" type="file" accept=".gpx,application/gpx+xml" hidden>
+<label for="chooseKmz">KMZ-karta</label>
+<button id="chooseKmz" class="plotFile"><span id="kmzName">Ingen KMZ-fil vald</span><b>Välj fil</b></button>
+<input id="kmzFile" type="file" accept=".kmz,application/vnd.google-earth.kmz" hidden>
+<div class="row"><label>Radie (px)<input id="ringRadius" type="number" min="3" max="200" value="24" required></label>
+<label>Linjebredd (px)<input id="ringWidth" type="number" min="1" max="40" value="2" required></label></div>
+<p id="plotStatus" role="status"></p>
+<div class="row"><button id="png" class="primary" disabled>Spara PNG</button></div>
+<p class="dim">PNG-bilden sparas i kartans ursprungliga upplösning.</p>
+</div>
+<div class="plotView">
+<div class="plotBar"><span id="mapSize">Förhandsvisning</span><button id="fitPaper" class="push">Anpassa</button><button id="less" aria-label="Förminska karta">−</button><button id="actual">100 %</button><button id="more" aria-label="Förstora karta">+</button></div>
+<div id="paper"><p id="paperEmpty">Välj en GPX-fil och en KMZ-karta.</p><canvas id="result" hidden></canvas></div>
+</div></div></dialog>
+<dialog id="courseDialog"><h2>Välj banor</h2><p class="dim">Valet gäller samma bannummer i varje markerad klass där banan finns.</p><div id="options"></div>
+<div class="row"><button id="all">Välj alla</button><button id="first">Endast första</button><button class="primary push" id="done">Klar</button></div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+$('help').onclick=()=>{
+  $('guide').open=true;
+  $('guide').querySelector('summary').focus({preventScroll:true});
+  $('guide').scrollIntoView({block:'start'});
+};
+const el = (tag, text, cls) => {
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
+};
+const pick=(item,...keys)=>String(keys.map(k=>item?.[k]).find(v=>v!=null && v!=='')??'');
+const eventID=e=>pick(e,'id','eventId'), eventName=e=>pick(e,'name','eventName','title') || 'Evenemang '+eventID(e);
+const classID=c=>pick(c,'id','classId'), className=c=>pick(c,'name','className','shortName') || classID(c);
+const locked=item=>Number(item?.accessMode)===2;
+const slug=name=>encodeURIComponent(name.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'livelox');
+const safe=name=>name.trim().replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,40)||'class';
+const setText=(id,text)=>$(id).textContent=text;
+const number=n=>n.toLocaleString('sv-SE',{maximumFractionDigits:1});
+let timer;
+function status(message,error=false,notify=false){
+  clearTimeout(timer);
+  $('toast').hidden=true;
+  $('status').classList.toggle('error',error);
+  setText('status',message);
+  if(error||notify){
+    setText('toast',message);
+    $('toast').classList.toggle('error',error);
+    $('toast').hidden=false;
+    timer=setTimeout(()=>$('toast').hidden=true,error?6000:3000);
+  }
+}
+function empty(id,icon,title,detail){
+  const area=el('div',null,'empty');
+  area.innerHTML='<svg><use href="#'+icon+'"/></svg>';
+  area.append(el('b',title),el('span',detail));
+  $(id).replaceChildren(area);
+}
+const workerURL='https://virtualpunch-api.jan-g-bergman.workers.dev/api';
+async function request(data,signal){
+  let res;
+  try{
+    res=await fetch(workerURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal});
+  }catch(e){
+    if(signal?.aborted)throw e;
+    throw Error('Kunde inte nå VirtualPunch. Kontrollera anslutningen och försök igen.');
+  }
+  if(!res.ok){
+    if((await res.text()).includes('InvalidPassword'))throw Error('Livelox kräver lösenord. Öppna i Livelox för att se behörigheten.');
+    if(res.status===401||res.status===503)throw Error('Anslutningen till Livelox är tillfälligt stängd. Försök igen senare.');
+    if(res.status===502)throw Error('Det gick inte att nå Livelox. Kontrollera nätanslutningen.');
+    if(res.status===429)throw Error('För många anrop till Livelox. Vänta en stund och försök igen.');
+    throw Error('Livelox kunde inte leverera uppgifterna (HTTP '+res.status+').');
+  }
+  return res;
+}
+async function api(path,params,signal){
+  const res=await request({path,params},signal);
+  if(path.endsWith('/iofxml'))return res.blob();
+  try{return await res.json();}catch{throw Error('Ogiltigt JSON-svar från Livelox.');}
+}
+
+const stockholm={lat:59.3293,lon:18.0686};
+let origin=stockholm,positionRun=0,view=origin,z=8,points=[],showPoints=false,autoFit=true;
+let events=[],selected=null,classes=[],checked=new Set(),variants=[],indices=new Set(),xmlData=null;
+let searchRun,detailsRun,xmlRun,selectionRun=0,courseCache=new Map();
+const radians=Math.PI/180,clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+function coordinates(a,b){
+  if(a==null||b==null||String(a).trim()===''||String(b).trim()==='')return null;
+  const lat=Number(a),lon=Number(b);
+  return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
+}
+function centerOf(e){
+  const v=(e.boundingPolygon?.vertices||[]).map(p=>coordinates(p.latitude,p.longitude)).filter(Boolean);
+  return v.length?{lat:v.reduce((s,p)=>s+p.lat,0)/v.length,lon:v.reduce((s,p)=>s+p.lon,0)/v.length}:null;
+}
+function distance(a,b){
+  const h=Math.sin((b.lat-a.lat)*radians/2)**2 + Math.cos(a.lat*radians)*Math.cos(b.lat*radians)*Math.sin((b.lon-a.lon)*radians/2)**2;
+  return 12742.0176*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+function project(p,zoom=z){
+  const width=256*2**zoom;
+  return {x:(p.lon+180)/360*width,y:(1-Math.asinh(Math.tan(clamp(p.lat,-85.05112878,85.05112878)*radians))/Math.PI)*width/2};
+}
+function unproject(x,y){
+  const w=256*2**z;
+  // x = 0 motsvarar 180° väst. Låt kartan gå runt vid datumlinjen.
+  const wrappedX=x-Math.floor(x/w)*w;
+  return {lon:wrappedX/w*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*clamp(y/w,0,1))))/radians};
+}
+const mpp=lat=>156543.03392*Math.cos(clamp(lat,-85.051,85.051)*radians)/2**z;
+const map=$('map'),canvas=$('overlay'),ctx=canvas.getContext('2d');
+const radius=()=>clamp(Number($('radius').value)||1,1,500);
+let markers=[],frame;
+function redraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}
+function drawTiles(left,top,w,h){
+  const existing=new Map([...$('tiles').children].map(t=>[t.dataset.tile,t]));
+  const n=2**z;
+  for(let x=Math.floor(left/256);x<Math.ceil((left+w)/256);x++){
+    for(let y=Math.max(0,Math.floor(top/256));y<Math.min(n,Math.ceil((top+h)/256));y++){
+      const id=[z,(x%n+n)%n,y].join('/');
+      let tile=existing.get(id);
+      if(!tile){
+        tile=new Image();tile.alt='';tile.dataset.tile=id;
+        tile.onerror=()=>{
+          if(!tile.isConnected)return;
+          if(!tile.dataset.retry){tile.dataset.retry='1';tile.src='https://b.tile.opentopomap.org/'+id+'.png';}
+          else{tile.hidden=true;$('tileErr').hidden=false;}
+        };
+        tile.src='https://a.tile.opentopomap.org/'+id+'.png';
+        $('tiles').append(tile);
+      }
+      existing.delete(id);
+      tile.style.transform='translate('+Math.round(x*256-left)+'px,'+Math.round(y*256-top)+'px)';
+    }
+  }
+  for(const old of existing.values())old.remove();
+  $('tileErr').hidden=!$('tiles').querySelector('[hidden]');
+}
+function draw(){
+  const w=map.clientWidth,h=map.clientHeight,dpr=window.devicePixelRatio||1;
+  if(!w||!h)return;
+  const center=project(view),left=center.x-w/2,top=center.y-h/2,world=256*2**z;
+  drawTiles(left,top,w,h);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr);
+  function xy(p){
+    let {x,y}=project(p);
+    x-=Math.round((x-center.x)/world)*world;
+    return {x:x-left,y:y-top};
+  }
+  function dot(x,y,r,fill,line,width){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=line;ctx.lineWidth=width;ctx.fillStyle=fill;ctx.fill();ctx.stroke();
+  }
+  function label(x,y,t,color='#162c31'){
+    ctx.font='bold 12px system-ui';ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='white';ctx.fillStyle=color;
+    ctx.strokeText(t,x,y);ctx.fillText(t,x,y);
+  }
+  markers=[];
+  if(showPoints){
+    for(const p of points){
+      let {x,y}=xy(p);
+      if(x<-30||y<-30||x>w+30||y>h+30)continue;
+      dot(x,y,8,'#ffffff50','white',4);dot(x,y,8,'transparent','#a31268',2.5);
+      label(x+11,y-6,p.code,'#8e0b5b');markers.push({x,y,title:p.name});
+    }
+  }else{
+    const c=xy(origin);
+    const r=radius()*1000/mpp(origin.lat);
+    dot(c.x,c.y,r,'#08766918','#ffffffc0',4.5);
+    dot(c.x,c.y,r,'transparent','#00675f',2.4);
+    for(const e of [...events.filter(e=>e!==selected),selected]){
+      if(!e?.center)continue;
+      const {x,y}=xy(e.center);
+      if(x<-60||y<-20||x>w+20||y>h+20)continue;
+      const active=e===selected;
+      dot(x,y,active?9:6,active?'#ff8b20':locked(e)?'#c83534':'#1767be','white',2);
+      label(x+9,y-4,eventID(e));markers.push({x,y,title:eventName(e),event:e});
+    }
+    dot(c.x,c.y,10,'#fa5d22','#fff',3);dot(c.x,c.y,3,'white','white',1);
+  }
+  const target=105*mpp(view.lat),base=10**Math.floor(Math.log10(target));
+  const len=base*([5,2,1].find(i=>base*i<=target)||1);
+  $('scale').style.width=len/mpp(view.lat)+'px';
+  setText('scale',len>=1000?number(len/1000)+' km':number(len)+' m');
+  setText('hint',showPoints?points.length+' kontrollpunkter · Klicka på en punkt för att se namnet.':'Klicka för att flytta sökcentrum. Dra för att panorera.');
+  setText('zoomLevel','Zoom '+z);
+  $('minus').disabled=z<=3;$('plus').disabled=z>=16;
+  $('back').hidden=!showPoints;
+  if(!showPoints&&points.length){$('back').hidden=false;setText('back','Visa kontroller');}
+  else setText('back','Visa sökområde');
+}
+function fit(){
+  autoFit=true;
+  const w=map.clientWidth,h=map.clientHeight;
+  if(showPoints&&points.length){
+    const bounds=points.reduce((b,p)=>[Math.min(b[0],p.lat),Math.max(b[1],p.lat),Math.min(b[2],p.lon),Math.max(b[3],p.lon)],[90,-90,180,-180]);
+    const [south,north,west,east]=bounds;
+    view={lat:(north+south)/2,lon:(west+east)/2};
+    for(z=16;z>3;z--){
+      const a=project({lat:north,lon:east}),b=project({lat:south,lon:west});
+      if(a.x-b.x<w-110&&b.y-a.y<h-110)break;
+    }
+  }else{
+    view=origin;
+    for(z=16;z>3;z--)if(radius()*2000/mpp(origin.lat)<Math.min(w,h)-45)break;
+  }
+  redraw();
+}
+function zoom(step,x=map.clientWidth/2,y=map.clientHeight/2){
+  autoFit=false;
+  const a=project(view),dx=x-map.clientWidth/2,dy=y-map.clientHeight/2,old=z;
+  z=clamp(z+step,3,16);
+  view=unproject((a.x+dx)*2**(z-old)-dx,(a.y+dy)*2**(z-old)-dy);redraw();
+}
+$('plus').onclick=()=>zoom(1);$('minus').onclick=()=>zoom(-1);$('fitMap').onclick=fit;
+$('back').onclick=()=>{showPoints=!showPoints;fit();};
+$('radius').oninput=()=>{if($('radius').validity.valid){showPoints=false;fit();}};
+function chooseOrigin(p,name,message,keepZoom=false){
+  positionRun++;origin=p;
+  setText('place',name);setText('coords',p.lat.toFixed(6)+', '+p.lon.toFixed(6));
+  $('locate').disabled=false;
+  if(keepZoom){autoFit=false;view=p;redraw();}
+  else if(!showPoints)fit();
+  if(!showPoints&&!searchRun)status(message);
+}
+function locate(){
+  const run=++positionRun;
+  $('locate').disabled=true;
+  status('Hämtar din position. Om den inte är tillgänglig används Stockholm.');
+  const fallback=err=>{
+    if(positionRun===run)chooseOrigin(stockholm,'Stockholm',(err?.code===1?'Platsåtkomst nekades.':'Positionen kunde inte hämtas.')+' Stockholm används som sökcentrum.');
+  };
+  if(!navigator.geolocation)return fallback();
+  try{
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      if(positionRun!==run)return;
+      const p=coordinates(coords.latitude,coords.longitude);
+      if(!p)return fallback();
+      chooseOrigin(p,'Min position','Din position används som sökcentrum.');
+    },fallback,{timeout:10000,maximumAge:60000});
+  }catch{fallback();}
+}
+$('locate').onclick=()=>{showPoints=false;fit();locate();};
+let drag=null;
+function hit(x,y){return [...markers].reverse().find(p=>Math.hypot(p.x-x,p.y-y)<=12);}
+map.onpointerdown=e=>{
+  if(e.target!==map||e.button!==0||drag)return;
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId,center:project(view),moved:false};
+  map.setPointerCapture(e.pointerId);
+};
+map.onpointermove=e=>{
+  if(!drag){
+    const r=map.getBoundingClientRect(),m=hit(e.clientX-r.left,e.clientY-r.top);
+    map.title=m?.title||'';map.style.cursor=m?'pointer':showPoints?'grab':'crosshair';return;
+  }
+  if(e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.hypot(dx,dy)>4)drag.moved=true;
+  if(drag.moved){autoFit=false;map.style.cursor='grabbing';view=unproject(drag.center.x-dx,drag.center.y-dy);redraw();}
+};
+function manual(p){chooseOrigin(p,'Vald kartpunkt','Sökcentrum flyttat. Sök igen för att uppdatera listan.',true);}
+map.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return;
+  const moved=drag.moved;drag=null;map.style.cursor='';
+  if(moved)return;
+  const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,m=hit(x,y),c=project(view);
+  if(m?.event){selectEvent(m.event,true);return;}
+  if(showPoints){if(m)status(m.title,false,true);return;}
+  manual(unproject(c.x+x-r.width/2,c.y+y-r.height/2));
+};
+map.onpointercancel=()=>{drag=null;};
+map.onwheel=e=>{
+  if(!e.deltaY||drag)return;
+  e.preventDefault();const r=map.getBoundingClientRect();
+  zoom(-Math.sign(e.deltaY),e.clientX-r.left,e.clientY-r.top);
+};
+map.onkeydown=e=>{
+  if(e.target!==map)return;
+  const delta={ArrowUp:[0,-60],ArrowDown:[0,60],ArrowLeft:[-60,0],ArrowRight:[60,0]}[e.key];
+  if(delta){autoFit=false;const c=project(view);view=unproject(c.x+delta[0],c.y+delta[1]);redraw();}
+  else if(['+','=','-'].includes(e.key))zoom(e.key==='-'?-1:1);
+  else if(e.key==='Enter'&&!showPoints)manual(view);
+  else return;
+  e.preventDefault();
+};
+new ResizeObserver(()=>autoFit?fit():redraw()).observe(map);
+
+function table(id,headers){
+  const t=el('table'),head=t.createTHead().insertRow();
+  for(const name of headers)head.append(el('th',name,name==='Deltagare'||name==='Avstånd'?'number':''));
+  $(id).replaceChildren(t);
+  return t.createTBody();
+}
+function cell(row,text,cls){
+  const td=el('td',text,cls);row.append(td);return td;
+}
+function info(row,title,detail,isLocked){
+  const td=cell(row);td.append(el('b',title));
+  if(detail)td.append(el('small',detail));
+  if(isLocked)td.append(el('small','Lösenord?','lock'));
+}
+function eventTable(){
+  setText('nEvents',events.length);
+  if(!events.length)return empty('events','search','Inga evenemang hittades','Prova ett längre datumintervall eller en större radie.');
+  const body=table('events',['Datum','Evenemang / arrangör','Deltagare','Avstånd']);
+  for(const e of events){
+    const row=body.insertRow();row.tabIndex=0;
+    const start=(e.timeInterval?.start||pick(e,'time','startTime','firstStartTime','date')).slice(0,10);
+    const end=e.timeInterval?.end?.slice(0,10);
+    const date=cell(row,start||'–');date.style.whiteSpace='nowrap';
+    if(end&&end!==start)date.append(el('small','– '+end));
+    const org=e.organisers?.map(item=>item.name).filter(Boolean).join(', ')||pick(e,'organizer','organizerName','clubName');
+    const t=e.activityType;
+    const type=typeof t==='object'?pick(t,'name','text','title'):['Orientering','Löpning','Cykel','Skidor'][t]??t;
+    info(row,eventName(e),[org,type,eventID(e)?'ID '+eventID(e):''].filter(Boolean).join(' · '),locked(e));
+    cell(row,pick(e,'participantCount')||'–','number');
+    cell(row,e.distanceText||'–','number');
+    row.onclick=()=>selectEvent(e);
+    row.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();row.click();}};
+  }
+}
+function classTable(){
+  setText('nClasses',classes.length);
+  if(!classes.length)return empty('classes','route','Inga klasser hittades','Du kan fortfarande prova att hämta XML-banor.');
+  const body=table('classes',['GPX','Klass','Klass-ID','Deltagare','Externt ID']);
+  for(const c of classes){
+    const row=body.insertRow(),box=el('input');box.type='checkbox';box.setAttribute('aria-label',className(c));
+    cell(row).append(box);info(row,className(c),'',locked(c)||locked(selected));
+    cell(row,classID(c)||'–');cell(row,pick(c,'participantCount','numberOfParticipants')||'–','number');
+    cell(row,typeof c.externalIdentifier==='object'?pick(c.externalIdentifier,'id')||'–':pick(c,'externalIdentifier','externalId')||'–');
+    row.onclick=ev=>{if(ev.target!==box)box.click();};
+    box.onchange=()=>{
+      row.classList.toggle('selected',box.checked);
+      if(box.checked)checked.add(c);else checked.delete(c);
+      refreshCourses();
+    };
+  }
+}
+function updateButtons(){
+  $('viewEvent').disabled=!eventID(selected);
+  $('classesBtn').disabled=!selected||!!detailsRun;
+  $('saveAll').disabled=!selected||!!xmlRun;
+  $('viewer').disabled=!classID(chosen().at(-1))||!eventID(selected);
+  $('export').disabled=!points.length;
+  $('variants').disabled=!variants.length;
+  setText('variantLabel',indices.size>1?indices.size+' banor valda':variants[[...indices][0]]||'Välj bana');
+  $('variantLabel').title=$('variantLabel').textContent;
+  setText('chosen',checked.size?checked.size+(checked.size===1?' vald':' valda')+' · '+points.length+' punkter':selected?eventName(selected):'');
+  $('chosen').title=selected?eventName(selected):'';
+}
+function resetCourses(){
+  selectionRun++;points=[];variants=[];indices.clear();
+  if(showPoints){showPoints=false;fit();}
+  updateButtons();redraw();
+}
+function selectEvent(e,scroll=false){
+  detailsRun?.abort();detailsRun=null;xmlRun?.abort();xmlRun=null;
+  selected=e;classes=[];checked.clear();courseCache.clear();xmlData=null;
+  resetCourses();
+  for(const row of $('events').querySelectorAll('tbody tr')){
+    const current=events[row.sectionRowIndex]===e;
+    row.classList.toggle('selected',current);row.setAttribute('aria-selected',current);
+    if(scroll&&current)row.scrollIntoView({block:'nearest'});
+  }
+  setText('nClasses',0);
+  if(e){
+    empty('classes','route','Hämta klasser för evenemanget','Välj sedan en eller flera klasser för GPX.');
+    status(eventName(e)+' är valt.');
+  }else empty('classes','route','Inga klasser valda','Välj ett evenemang och hämta dess klasser.');
+}
+function eventItems(data){
+  if(Array.isArray(data))return data;
+  for(const k of ['items','events','data','results'])if(Array.isArray(data?.[k]))return data[k];
+  return Object.values(data||{}).find(Array.isArray)||(eventID(data)?[data]:[]);
+}
+const today=new Date();
+let prevDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10),manualTo=false;
+$('from').value=$('to').value=prevDate;
+$('to').oninput=()=>manualTo=true;
+$('from').oninput=()=>{
+  if(!manualTo||!$('to').value||$('to').value===prevDate)$('to').value=$('from').value;
+  prevDate=$('from').value;
+};
+function cancelSearch(){searchRun?.abort();searchRun=null;$('go').disabled=false;}
+$('filters').onsubmit=async ev=>{
+  ev.preventDefault();
+  const from=$('from').value,to=$('to').value;
+  if(from&&to&&to<from)return status('Slutdatum måste vara samma dag som startdatum eller senare.',true);
+  const center=origin,params={onlyPublished:true,includeClasses:false,includeProperties:false,onlyHavingValidMapAndCourses:true,
+    cultureCode:'sv-SE',latitude:center.lat.toFixed(4),longitude:center.lon.toFixed(4),radius:Math.round(radius()*1000),
+    sorting:$('sort').value+':'+$('order').value};
+  if(from)params.from=from+'T00:00:00Z';
+  if(to)params.to=to+'T23:59:59Z';
+  cancelSearch();
+  const run=searchRun=new AbortController();
+  $('go').disabled=true;
+  events=[];selectEvent(null);fit();setText('nEvents',0);
+  empty('events','search','Söker i Livelox…','Hämtar publicerade evenemang.');
+  status('Söker evenemang…');
+  try{
+    const found=[];
+    for(let i=0;i<20;i++){
+      const items=eventItems(await api('events',{...params,paging:i+':100'},run.signal));
+      if(searchRun!==run)return;
+      for(const item of items){
+        if(!eventID(item))continue;
+        const pos=centerOf(item);
+        const dist=typeof item.distance==='number'?number(item.distance/1000)+' km':item.distance||(pos?number(distance(center,pos))+' km':'');
+        found.push({...item,center:pos,distanceText:dist});
+      }
+      if(items.length<100)break;
+      status('Hämtar evenemang… '+found.length+' hittills.');
+    }
+    events=found;eventTable();redraw();
+    status('Hittade '+events.length+' evenemang.'+(events.length>=2000?' Visar högst 2 000 träffar.':'')+(center!==origin?' Sökcentrum har flyttats. Sök igen för att uppdatera listan.':''));
+  }catch(err){
+    if(searchRun===run){empty('events','search','Sökningen misslyckades',err.message);status(err.message,true);}
+  }finally{if(searchRun===run)cancelSearch();}
+};
+$('classesBtn').onclick=async()=>{
+  const e=selected,run=detailsRun=new AbortController();
+  status('Hämtar klasser…');updateButtons();
+  try{
+    const data=await api('events/'+eventID(e),{includeClasses:true,cultureCode:'sv-SE'},run.signal);
+    if(detailsRun!==run)return;
+    const list=[data.classes,data.eventClasses,data.orienteeringClasses].find(Array.isArray)||[];
+    Object.assign(e,data);
+    classes=list.filter(c=>classID(c));checked.clear();resetCourses();classTable();
+    status('Hittade '+classes.length+' klasser.');
+  }catch(err){if(detailsRun===run)status(err.message,true);}
+  finally{if(detailsRun===run){detailsRun=null;updateButtons();}}
+};
+function openLivelox(path){window.open('https://www.livelox.com/'+path,'_blank','noopener,noreferrer');}
+$('viewEvent').onclick=()=>openLivelox('Events/Show/'+encodeURIComponent(eventID(selected))+'/'+slug(eventName(selected)));
+$('viewer').onclick=()=>{
+  const c=chosen().at(-1);
+  openLivelox('Viewer/'+slug(eventName(selected))+'/'+slug(className(c))+'?classId='+encodeURIComponent(classID(c)));
+};
+
+function positionOf(item){
+  if(!item||typeof item!=='object')return null;
+  const obj=Object.fromEntries(Object.entries(item).map(([k,v])=>[k.toLowerCase(),v]));
+  const pos=coordinates(obj.latitude??obj.lat,obj.longitude??obj.lon??obj.lng);
+  if(pos)return pos;
+  for(const k of ['control','coordinate','coordinates','location','position','gpscoordinate','latlng']){
+    const nested=positionOf(obj[k]);if(nested)return nested;
+  }
+  return null;
+}
+function readCourses(data){
+  const list=Array.isArray(data)?data:data?.courses||[data];
+  return list.filter(Boolean).map((obj,i)=>{
+    const course=obj.course||obj.orienteeringCourse||obj;
+    let controls=course.controls||course.courseControls||course.controlPoints||course.waypoints;
+    if(!Array.isArray(controls)){
+      controls=[];
+      function find(value){
+        if(!value||typeof value!=='object')return;
+        if(pick(value,'code','controlCode','name')&&positionOf(value)){controls.push(value);return;}
+        Object.values(value).forEach(find);
+      }
+      find(course);
+    }
+    const label=Array.isArray(data)?(i+1)+'. '+(course.name||'Bana '+(i+1))+(typeof course.length==='number'?', '+Math.trunc(course.length)+' m':''):'Bana 1';
+    const pts=controls.flatMap((ctrl,j)=>{
+      const p=positionOf(ctrl);
+      const code=pick(ctrl?.control||ctrl,'controlCode','code','name','text','label')||'Control '+(j+1);
+      return p?[{...p,code}]:[];
+    });
+    return {label,pts};
+  });
+}
+function chosen(){return classes.filter(c=>checked.has(c));}
+async function coursesFor(c){
+  const id=classID(c);
+  if(!courseCache.has(id)){
+    const cache=courseCache;
+    cache.set(id,api('orienteering/courses',{classId:id,includeControls:true})
+      .then(readCourses).catch(err=>{cache.delete(id);throw Error(className(c)+' – '+err.message);}));
+  }
+  return courseCache.get(id);
+}
+let groups=[];
+async function refreshCourses(){
+  resetCourses();
+  const run=selectionRun,items=chosen();
+  if(!items.length){status('Markera en eller flera klasser för GPX.');return;}
+  status('Hämtar banor för valda klasser…');
+  try{
+    const loaded=[];
+    for(const c of items){
+      const courses=await coursesFor(c);
+      if(run!==selectionRun)return;
+      if(!courses.length)throw Error('Livelox returnerade inga banor för '+className(c)+'. Avmarkera klassen för att exportera andra klasser.');
+      loaded.push({c,courses});
+    }
+    groups=loaded;
+    for(const {courses} of groups)courses.forEach((v,i)=>{if(!variants[i])variants[i]=v.label;});
+    indices.add(0);renderCourses();
+  }catch(err){if(run===selectionRun)status(err.message,true);}
+}
+function renderCourses(){
+  const merged=[];let count=0,used=0;
+  let error='';
+  for(const {c,courses} of groups){
+    if(courses.some((_,i)=>indices.has(i)))used++;
+    courses.forEach(({label,pts},i)=>{
+      if(!indices.has(i))return;
+      if(!pts.length)error='Inga koordinater för '+className(c)+' – '+label+'.';
+      count++;
+      pts.forEach((p,j)=>merged.push({...p,index:j+1,name:className(c)+' '+label+' '+p.code}));
+    });
+  }
+  points=error?[]:merged;showPoints=points.length>0;
+  fit();updateButtons();
+  const summary=points.length+' punkter · '+count+(count===1?' bana':' banor')+' · '+used+(used===1?' klass':' klasser');
+  status(error||(count?summary:'Välj minst en bana.'),!!error);
+}
+function options(){
+  $('options').replaceChildren();
+  variants.forEach((label,i)=>{
+    const line=el('label'),box=el('input');
+    box.type='checkbox';box.checked=indices.has(i);
+    box.onchange=()=>{if(box.checked)indices.add(i);else indices.delete(i);renderCourses();};
+    line.append(box,el('span',label));$('options').append(line);
+  });
+}
+$('variants').onclick=()=>{options();$('courseDialog').showModal();};
+$('all').onclick=()=>{indices=new Set(variants.keys());options();renderCourses();};
+$('first').onclick=()=>{indices=new Set([0]);options();renderCourses();};
+$('done').onclick=()=>$('courseDialog').close();
+
+function parseXML(text,name){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.querySelector('parsererror')||doc.doctype)throw Error('Filen är inte giltig IOF XML.');
+  const nodes=tag=>Array.from(doc.getElementsByTagNameNS('*',tag));
+  const child=(node,tag)=>Array.from(node?.children||[]).find(c=>c.localName===tag);
+  const value=(node,tag)=>child(node,tag)?.textContent.trim()||'';
+  const all=[],seen=new Set();
+  for(const ctl of nodes('Control')){
+    const pos=child(ctl,'Position');
+    if(!pos)continue;
+    const attr=k=>pos.getAttribute(k);
+    const p=coordinates(attr('lat')||attr('latitude'),attr('lng')||attr('lon')||attr('longitude'));
+    if(!p)continue;
+    const code=value(ctl,'Id')||'Control '+(all.length+1),key=JSON.stringify([code,p.lat,p.lon]);
+    if(seen.has(key))continue;
+    seen.add(key);
+    const point={...p,code,name:code,index:all.length+1};
+    all.push(point);
+  }
+  return {name,points:all};
+}
+function download(blob,name){
+  const url=URL.createObjectURL(blob),a=el('a');
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function xmlEscape(s){
+  return String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+let lastGPX=null;
+function saveGPX(pts,name,title){
+  if(!pts.length)return status('Inga kontroller med koordinater hittades.',true);
+  const ns='http://www.topografix.com/GPX/1/1';
+  const lines=['<?xml version="1.0" encoding="utf-8"?>',
+    '<gpx version="1.1" creator="VirtualPunch" xmlns="'+ns+'" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="'+ns+' '+ns+'/gpx.xsd">',
+    '  <metadata><name>'+xmlEscape(title)+'</name><time>'+new Date().toISOString()+'</time></metadata>'];
+  for(const p of pts){
+    lines.push('  <wpt lat="'+p.lat.toFixed(8)+'" lon="'+p.lon.toFixed(8)+'">',
+      '    <name>'+xmlEscape(p.name)+'</name>',
+      '    <desc>Control '+p.index+'</desc>','    <sym>Waypoint</sym>','  </wpt>');
+  }
+  lines.push('</gpx>');
+  lastGPX=new File([lines.join('\n')],name,{type:'application/gpx+xml'});
+  download(lastGPX,name);
+  status('Skapade '+name+' med '+pts.length+' punkter.',false,true);
+}
+$('export').onclick=()=>{
+  const list=chosen(),c=list[0];
+  const name=list.length===1?'course_'+classID(c)+'_'+safe(className(c))+'.gpx':
+    'event_'+(eventID(selected)||'xml')+'_'+list.length+'_classes.gpx';
+  saveGPX(points,name,'Livelox class selected_classes');
+};
+$('saveAll').onclick=async()=>{
+  const id=eventID(selected),run=xmlRun=new AbortController();
+  status('Samlar alla kontroller…');updateButtons();
+  try{
+    if(!xmlData){
+      const blob=await api('orienteering/courses/iofxml',{eventId:id,includeControls:true,includeClassConnections:true,includeClasses:true},run.signal);
+      const text=await blob.text();
+      if(xmlRun!==run)return;
+      xmlData=parseXML(text,'event_'+id+'_courses.xml');
+    }
+    saveGPX(xmlData.points,xmlData.name.replace(/\.xml$/i,'')+'.gpx','Livelox XML controls from '+xmlData.name);
+  }catch(err){if(xmlRun===run)status(err.message,true);}
+  finally{if(xmlRun===run){xmlRun=null;updateButtons();}}
+};
+// KMZ är ett ZIP-arkiv. Läs endast KML och den inbäddade kartbilden.
+const crcTable=Uint32Array.from({length:256},(_,n)=>{
+  for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);
+  return n;
+});
+function crc32(bytes){
+  let n=0xffffffff;
+  for(const byte of bytes)n=(n>>>8)^crcTable[(n^byte)&255];
+  return (n^0xffffffff)>>>0;
+}
+async function readArchive(file){
+  if(file.size>128*1024*1024)throw Error('KMZ-filen är större än 128 MB.');
+  const bytes=await file.arrayBuffer(),v=new DataView(bytes);
+  const u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
+  const decoder=new TextDecoder();
+  let end=v.byteLength-22;
+  const min=Math.max(0,end-65535);
+  while(end>=min&&u32(end)!==0x06054b50)end--;
+  if(end<min)throw Error('Filen är inte ett läsbart KMZ-arkiv.');
+  const entries=new Map();
+  let off=u32(end+16);
+  for(let n=0;n<u16(end+10);n++){
+    if(u32(off)!==0x02014b50)throw Error('Skadad fillista i KMZ.');
+    const len=u16(off+28),name=decoder.decode(new Uint8Array(bytes,off+46,len));
+    entries.set(name,off);
+    off+=46+len+u16(off+30)+u16(off+32);
+  }
+  async function extract(name,max){
+    const pos=entries.get(name);
+    if(pos===undefined)throw Error('Hittar inte kartbilden i KMZ-filen.');
+    const local=u32(pos+42),method=u16(pos+10),size=u32(pos+24);
+    if(size>max||u32(local)!==0x04034b50||u16(pos+8)&1)throw Error('Filen i KMZ är för stor, skadad eller krypterad.');
+    const start=local+30+u16(local+26)+u16(local+28);
+    let data=new Uint8Array(bytes,start,u32(pos+20));
+    if(method===8){
+      const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      data=new Uint8Array(size);
+      let offset=0;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        if(offset+value.length>size){await reader.cancel();throw Error('Ogiltig filstorlek i KMZ.');}
+        data.set(value,offset);offset+=value.length;
+      }
+    }else if(method!==0)throw Error('Okänd komprimering i KMZ-filen.');
+    if(data.length!==size||crc32(data)!==u32(pos+16))throw Error('Skadad fil i KMZ-arkivet.');
+    return data;
+  }
+  const main=entries.has('doc.kml')?'doc.kml':[...entries.keys()].find(n=>/\.kml$/i.test(n));
+  if(!main)throw Error('KMZ-filen saknar KML.');
+  const xml=decoder.decode(await extract(main,4*1024*1024));
+  return {xml,async image(href){
+    const path=new URL(href,new URL(main,'https://kmz.invalid/'));
+    if(path.origin!=='https://kmz.invalid')throw Error('Kartbilden måste finnas i KMZ-filen.');
+    const name=decodeURIComponent(path.pathname.slice(1));
+    const data=await extract(name,128*1024*1024);
+    return createImageBitmap(new Blob([data]));
+  }};
+}
+function readXML(text,type){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.querySelector('parsererror')||doc.doctype)throw Error('Ogiltig '+type+'-fil.');
+  return doc;
+}
+function gpxControls(text){
+  const doc=readXML(text,'GPX'),unique=new Map();
+  let count=0;
+  for(const node of doc.getElementsByTagNameNS('*','wpt')){
+    const p=coordinates(node.getAttribute('lat'),node.getAttribute('lon'));
+    if(!p)continue;
+    count++;unique.set(p.lat+','+p.lon,p);
+  }
+  if(!count)throw Error('GPX-filen saknar kontrollpunkter (wpt). Välj en fil med kontroller.');
+  return {count,positions:[...unique.values()]};
+}
+function metric(lon,lat){
+  if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>=90)throw Error('Ogiltiga koordinater i kartan.');
+  return [6378137*lon*radians,6378137*Math.asinh(Math.tan(lat*radians))];
+}
+function mapGeometry(overlay){
+  const child=(node,key)=>[...node.children].find(n=>n.localName===key);
+  const get=(node,key)=>child(node,key)?.textContent.trim();
+  const box=child(overlay,'LatLonBox'),quad=child(overlay,'LatLonQuad');
+  const href=get(child(overlay,'Icon')||overlay,'href');
+  if(!href)throw Error('Kartbildens filnamn saknas.');
+  if(box){
+    const keys=['north','south','east','west','rotation'];
+    const values=keys.map(k=>Number(get(box,k)??(k==='rotation'?0:NaN)));
+    const [n,s,e,w,rotation]=values;
+    if(!values.every(Number.isFinite)||n<=s||e<=w)throw Error('Ogiltiga kartgränser.');
+    const [cx,cy]=metric((e+w)/2,(n+s)/2);
+    const [right,top]=metric(e,n),[left,bottom]=metric(w,s);
+    const a=(right-left)/2,b=(top-bottom)/2,c=Math.cos(rotation*radians),d=Math.sin(rotation*radians);
+    const corners=[[-a,b],[a,b],[a,-b],[-a,-b]].map(([x,y])=>[cx+c*x-d*y,cy+d*x+c*y]);
+    return {href,corners};
+  }
+  if(quad){
+    const pairs=(get(quad,'coordinates')||'').split(/\s+/).map(s=>s.split(',').slice(0,2).map(Number));
+    if(pairs.length!==4)throw Error('Kartan behöver fyra hörn.');
+    const corners=pairs.map(([lon,lat])=>metric(lon,lat)).reverse();
+    return {href,corners};
+  }
+  throw Error('KMZ-kartan saknar geografiska hörn.');
+}
+// Lös perspektivtransformen från kartans fyra hörn till bildpunkter.
+// Lokala koordinater minskar avrundningsfel för små kartområden.
+function pixelTransform(corners,w,h){
+  // Använd samma precision som OpenCV för hörn och projicerade kontrollpunkter.
+  corners=corners.map(pair=>pair.map(Math.fround));
+  const [ox,oy]=corners[0],rows=[];
+  const pixels=[[0,0],[w-1,0],[w-1,h-1],[0,h-1]];
+  corners.forEach(([mx,my],i)=>{
+    const x=mx-ox,y=my-oy,[u,v]=pixels[i];
+    rows.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v]);
+  });
+  for(let i=0;i<8;i++){
+    let best=i;
+    for(let j=i+1;j<8;j++)if(Math.abs(rows[j][i])>Math.abs(rows[best][i]))best=j;
+    [rows[i],rows[best]]=[rows[best],rows[i]];
+    const div=rows[i][i];
+    if(Math.abs(div)<1e-12)throw Error('Kartans hörn bildar ingen giltig yta.');
+    for(let k=i;k<9;k++)rows[i][k]/=div;
+    for(let j=0;j<8;j++)if(j!==i){
+      const factor=rows[j][i];
+      for(let k=i;k<9;k++)rows[j][k]-=factor*rows[i][k];
+    }
+  }
+  const [a,b,c,d,e,f,g,h2]=rows.map(r=>r[8]);
+  return p=>{
+    const [mx,my]=metric(p.lon,p.lat).map(Math.fround),x=mx-ox,y=my-oy,m=g*x+h2*y+1;
+    return [Math.round((a*x+b*y+c)/m),Math.round((d*x+e*y+f)/m)];
+  };
+}
+async function loadMap(file){
+  const zip=await readArchive(file),doc=readXML(zip.xml,'KML');
+  let error=Error('KMZ-filen saknar kartbild (GroundOverlay).');
+  for(const layer of doc.getElementsByTagNameNS('*','GroundOverlay')){
+    try{
+      const {href,corners}=mapGeometry(layer);
+      const image=await zip.image(href);
+      if(image.width*image.height>80000000){image.close();throw Error('Kartbilden är för stor för att visas.');}
+      return {image,toPixel:pixelTransform(corners,image.width,image.height)};
+    }catch(err){error=err;}
+  }
+  throw error;
+}
+
+
+const paper=$('paper'),result=$('result'),files={gpx:null,kmz:null};
+let renderId=0,plot=null,scaleMode=null;
+function plotStatus(message,error=false){
+  setText('plotStatus',message);
+  $('plotStatus').classList.toggle('error',error);
+}
+function clearPreview(){
+  renderId++;
+  plot?.image.close();plot=null;
+  $('png').disabled=true;result.hidden=true;result.width=result.height=1;
+  $('paperEmpty').hidden=false;
+  setText('paperEmpty','Välj en GPX-fil och en KMZ-karta.');
+  setText('mapSize','Förhandsvisning');
+  for(const id of ['less','more','actual','fitPaper'])$(id).disabled=true;
+  plotStatus('');
+}
+function updateFileNames(){
+  for(const ext of ['gpx','kmz']){
+    const label=files[ext]?.name||'Välj '+ext.toUpperCase()+'-fil';
+    setText(ext+'Name',label);
+  }
+}
+function resizePaper(scale=null,x=.5,y=.5){
+  if(!plot||result.hidden)return;
+  scaleMode=scale;
+  const factor=scale??Math.min(1,(paper.clientWidth-16)/result.width,(paper.clientHeight-16)/result.height);
+  result.style.width=result.width*factor+'px';result.style.height=result.height*factor+'px';
+  result.classList.toggle('large',scale!==null);
+  paper.scrollLeft=x*result.clientWidth-paper.clientWidth/2;
+  paper.scrollTop=y*result.clientHeight-paper.clientHeight/2;
+  setText('mapSize',result.width+' × '+result.height+' px · '+Math.round(factor*100)+' %');
+  $('less').disabled=factor<=.05;$('more').disabled=factor>=5;
+}
+function scalePaper(mult){
+  const center=(scroll,available,total)=>total<=available ? 0.5 : (scroll+available/2)/total;
+  resizePaper(clamp(result.clientWidth/result.width*mult,.05,5),
+    center(paper.scrollLeft,paper.clientWidth,result.clientWidth),
+    center(paper.scrollTop,paper.clientHeight,result.clientHeight));
+}
+$('more').onclick=()=>scalePaper(1.5);
+$('less').onclick=()=>scalePaper(1/1.5);
+$('actual').onclick=()=>resizePaper(1);
+$('fitPaper').onclick=()=>resizePaper();
+result.onclick=e=>resizePaper(scaleMode===null?1:null,e.offsetX/result.clientWidth,e.offsetY/result.clientHeight);
+new ResizeObserver(()=>{if(scaleMode===null)resizePaper();}).observe(paper);
+function paintRings(){
+  if(!plot)return;
+  $('png').disabled=true;
+  if(!$('ringRadius').checkValidity()||!$('ringWidth').checkValidity()){
+    plotStatus('Ange en radie på 3–200 px och en linjebredd på 1–40 px.',true);return;
+  }
+  const radius=$('ringRadius').valueAsNumber,width=$('ringWidth').valueAsNumber;
+  const {image,pixels,count}=plot,context=result.getContext('2d');
+  context.clearRect(0,0,image.width,image.height);
+  context.drawImage(image,0,0);
+  context.strokeStyle='#b400dc';context.lineWidth=width;
+  let drawn=0;
+  for(const [x,y] of pixels){
+    if(!(x>=0&&x<image.width&&y>=0&&y<image.height))continue;
+    context.beginPath();context.arc(x+.5,y+.5,radius,0,2*Math.PI);context.stroke();
+    drawn++;
+  }
+  const outside=pixels.length-drawn;
+  const description=count+' GPX-punkter · '+drawn+' ringar på kartan.'+
+    (outside?' '+outside+' positioner utanför kartan.':'');
+  plotStatus(drawn?description:'Alla positioner ligger utanför kartan. Kontrollera filvalet.',!drawn);
+  $('png').disabled=!drawn;
+}
+$('ringRadius').oninput=$('ringWidth').oninput=paintRings;
+async function previewFiles(){
+  clearPreview();updateFileNames();
+  if(!files.gpx||!files.kmz)return;
+  const id=renderId;
+  setText('paperEmpty','Läser kartan och ritar kontroller…');
+  try{
+    const {gpx,kmz}=files;
+    const {count,positions}=gpxControls(await gpx.text());
+    const loaded=await loadMap(kmz);
+    if(id!==renderId){loaded.image.close();return;}
+    plot={...loaded,count,pixels:positions.map(loaded.toPixel)};
+    result.width=loaded.image.width;result.height=loaded.image.height;
+    paintRings();
+    result.hidden=false;$('paperEmpty').hidden=true;
+    $('actual').disabled=$('fitPaper').disabled=false;
+    resizePaper();
+  }catch(err){
+    if(id!==renderId)return;
+    clearPreview();
+    plotStatus(err.message,true);
+    setText('paperEmpty','Kontrollera GPX-filen och KMZ-kartan.');
+  }
+}
+function latestFiles(){
+  files.gpx=lastGPX;
+  files.kmz=null;
+  setText('fileHint',lastGPX?'Din senast skapade GPX är vald. Välj en tom KMZ-karta för samma område.':'Välj en GPX med kontroller och en tom KMZ-karta för samma område.');
+  previewFiles();
+}
+for(const type of ['gpx','kmz']){
+  const input=$(type+'File');
+  $(type==='gpx'?'chooseGpx':'chooseKmz').onclick=()=>input.click();
+  input.onchange=()=>{
+    if(!input.files.length)return;
+    files[type]=input.files[0];input.value='';previewFiles();
+  };
+}
+$('drawMap').onclick=()=>{$('plotDialog').showModal();latestFiles();};
+$('closePlot').onclick=()=>$('plotDialog').close();
+$('plotDialog').onclose=()=>{clearPreview();files.gpx=files.kmz=null;};
+$('png').onclick=async()=>{
+  const id=renderId;
+  const name=files.kmz.name.replace(/\.kmz$/i,'')+'_gpx_kontroller.png';
+  $('png').disabled=true;
+  try{
+    const blob=await new Promise(resolve=>result.toBlob(resolve,'image/png'));
+    if(id!==renderId)return;
+    if(!blob)throw Error('Kunde inte skapa PNG-bilden.');
+    download(blob,name);plotStatus('Skapade '+name);
+  }catch(err){plotStatus(err.message,true);}
+  finally{if(id===renderId)$('png').disabled=false;}
+};
+
+empty('events','search','Sök efter evenemang','Välj datum och radie för att söka i Livelox.');
+selectEvent(null);
+chooseOrigin(stockholm,'Stockholm','Stockholm används som sökcentrum.');
+locate();
+</script>
+</body></html>
