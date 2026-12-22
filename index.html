@@ -177,6 +177,12 @@ main{padding-top:17px}
 @media(max-width:1100px){.steps{grid-template-columns:1fr 1fr}.courseArt{width:155px}}
 @media(max-width:950px){.workspace{height:auto}.courseArt{display:none}}
 @media(max-width:640px){.steps{grid-template-columns:1fr}.intro p{font-size:14px}.intro{padding-bottom:14px}.guide summary{font-size:15px}}
+#languages{margin-left:auto;display:flex;gap:3px}
+#languages button{padding:5px;width:36px;border:1px solid transparent;background:transparent}
+#languages svg{width:24px;height:16px;stroke:none;border-radius:2px}
+#languages button[aria-pressed=true]{border-color:#a7dbcb;background:#ffffff1a}
+#languages button:hover{background:#ffffff30}
+@media(max-width:380px){header .wrap{gap:3px}#languages button{width:31px;padding:2px}#help{padding-inline:4px}header h1{font-size:16px}}
 </style>
 </head>
 <body>
@@ -196,7 +202,11 @@ main{padding-top:17px}
 <header><div class="wrap">
 <svg class="brand" viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="3" width="31" height="30" fill="#fff" rx="5"/><path d="M3.3 31.5 31.5 4.4Q33 6 33 8v20a5 5 0 0 1-5 5H7q-2.4 0-3.7-1.5" fill="#ff682d"/></svg>
 <h1>Virtual<span>Punch</span></h1>
-<button id="help" class="push" aria-controls="guide">Så gör du</button>
+<div id="languages">
+<button lang="sv" title="Svenska" aria-label="Svenska" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 16"><rect width="24" height="16" fill="#006aa7"/><path fill="#fecc02" d="M7.5 0h3v16h-3zM0 6.5h24v3H0z"/></svg></button>
+<button lang="en" title="English" aria-label="English" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 60 40" preserveAspectRatio="none"><rect width="60" height="40" fill="#012169"/><path stroke="white" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path fill="#c8102e" d="M0 0l30 20h-6L0 4zm60 40L30 20h6l24 16zM0 40l30-20h6L6 40zM60 0L30 20h-6L54 0z"/><path stroke="white" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/></svg></button>
+</div>
+<button id="help" aria-controls="guide">Så gör du</button>
 <button id="drawMap"><svg><use href="#target"/></svg>Rita GPX-kontroller på KMZ-karta</button>
 </div></header>
 <main class="wrap">
@@ -295,6 +305,243 @@ main{padding-top:17px}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+
+const english = {
+  " punkt":" point",
+  " kontrollpunkt · Klicka på en punkt för att se namnet.":" control · Click a point to see its name.",
+  " klass.":" class.",
+
+  "Så gör du": "How to use",
+  "Rita GPX-kontroller på KMZ-karta": "Draw GPX controls on a KMZ map",
+  "Spring en tidigare bana på egen hand": "Run a past course on your own",
+  "Träna med en utskriven karta och en mobil som plingar vid kontrollerna. Hämta banan från Livelox och använd EasyTrails GPS för ljudsignalen.": "Train with a printed map and a phone that beeps at each control. Get the course from Livelox and use EasyTrails GPS for proximity alerts.",
+  "Från": "From",
+  "Till": "To",
+  "Radie (km)": "Radius (km)",
+  "Sortera efter": "Sort by",
+  "Starttid": "Start time",
+  "Varaktighet": "Duration",
+  "Avstånd": "Distance",
+  "Deltagare": "Participants",
+  "Ordning": "Order",
+  "Stigande": "Ascending",
+  "Fallande": "Descending",
+  "Sök evenemang": "Find events",
+  "Min position": "My location",
+  "Visa sökområde": "Show search area",
+  "Kartbilderna kunde inte hämtas.": "Could not load map tiles.",
+  "Evenemang": "Events",
+  "Hämta klasser": "Load classes",
+  "Spara alla kontroller som GPX": "Save all controls as GPX",
+  "Klasser": "Classes",
+  "Välj bana": "Choose course",
+  "Visa i Livelox": "View in Livelox",
+  "Skapa GPX": "Create GPX",
+  "Så tränar du med VirtualPunch": "How to train with VirtualPunch",
+  "Välj din bana": "Choose your course",
+  "Välj datum för en tidigare tävling eller träning. Klicka på kartan för att flytta sökcentrum och välj": "Select the date of a past event or training session. Click the map to move the search centre and select",
+  ". Markera en träff och välj": ". Select an event and click",
+  "Kryssa för en eller flera klasser. Finns flera banor kan du välja dem i menyn längst ned. Tryck på": "Tick one or more classes. If there are several courses, choose them from the menu at the bottom. Click",
+  "för att spara kontrollpunkterna.": "to save the control locations.",
+  "Skriv ut kartan": "Print the map",
+  "Välj": "Select",
+  "för att öppna den markerade klassen. Om arrangören tillåter nedladdning, välj kartan med banan inritad. Skriv ut den och kontrollera skalan. Upprepa för varje bana du vill springa.": "to open the selected class. If the organiser allows downloads, choose the map with the course printed on it. Print the map and check the scale. Repeat for each course you want to run.",
+  "Livelox uppspelningsvy": "Livelox viewer",
+  "Få en ljudsignal": "Set up proximity alerts",
+  "Hämta EasyTrails GPS för": "Get EasyTrails GPS for",
+  "eller": "or",
+  ". På iPhone finns också": ". On iPhone you can also use",
+  ", en gratisversion med plats för ett begränsat antal kontroller (waypoints).": ", a free version that supports a limited number of controls (waypoints).",
+  "Importera GPX-filen i appen och kontrollera att alla punkter kom med. Aktivera närhetslarm, välj avstånd och testa ljudet vid starten.": "Import the GPX file into the app and check that all waypoints are there. Enable proximity alerts, set the distance and test the sound at the start.",
+  "Import via wifi": "Import over Wi-Fi",
+  "Närhetslarm": "Proximity alerts",
+  "Prova kontrollplock": "Try control picking",
+  "Vill du ta kontrollerna i valfri ordning? Välj": "Want to visit the controls in any order? Select",
+  "och hämta en tom karta i KMZ-format från samma evenemang i Livelox.": "and download a blank KMZ map from the same event in Livelox.",
+  "Öppna": "Open",
+  "högst upp. Välj filerna, granska ringarna och spara kartan som PNG för utskrift.": "at the top of the page. Select the files, check the circles and save the map as a PNG for printing.",
+  "GPS-larmet visar att du är nära kontrollen. Noggrannheten kan variera. Respektera kartans användningsvillkor och kontrollera aktuella förbudsområden före träningen.": "A GPS alert means you are close to the control. Accuracy can vary. Respect the map’s terms of use and check for out-of-bounds areas before training.",
+  "VirtualPunch är ett fristående träningsverktyg. Banor och kontrolluppgifter hämtas från": "VirtualPunch is an independent training tool. Courses and control locations come from",
+  ". Tillgången till kartor och banor kan variera mellan evenemang.": ". Map and course availability varies by event.",
+  "Stäng": "Close",
+  "GPX-fil": "GPX file",
+  "Ingen GPX-fil vald": "No GPX file selected",
+  "Välj fil": "Choose file",
+  "KMZ-karta": "KMZ map",
+  "Ingen KMZ-fil vald": "No KMZ file selected",
+  "Radie (px)": "Radius (px)",
+  "Linjebredd (px)": "Line width (px)",
+  "Spara PNG": "Save PNG",
+  "PNG-bilden sparas i kartans ursprungliga upplösning.": "The PNG is saved at the original map resolution.",
+  "Förhandsvisning": "Preview",
+  "Anpassa": "Fit",
+  "Välj en GPX-fil och en KMZ-karta.": "Select a GPX file and a KMZ map.",
+  "Välj banor": "Choose courses",
+  "Valet gäller samma bannummer i varje markerad klass där banan finns.": "Your selection applies to the same course numbers in each selected class where those courses are available.",
+  "Välj alla": "Select all",
+  "Endast första": "First only",
+  "Klar": "Done",
+  "Karta. Flytta med piltangenterna, zooma med plus och minus, välj mitten med Enter.": "Map. Pan with the arrow keys, zoom with plus and minus, and press Enter to select the centre.",
+  "Zooma in": "Zoom in",
+  "Zooma ut": "Zoom out",
+  "Visa hela området": "Show entire area",
+  "Förminska karta": "Zoom out",
+  "Förstora karta": "Zoom in",
+  "Evenemang ": "Event ",
+  "Kunde inte nå VirtualPunch. Kontrollera anslutningen och försök igen.": "Could not reach VirtualPunch. Check your connection and try again.",
+  "Livelox kräver lösenord. Öppna i Livelox för att se behörigheten.": "Livelox requires a password. Open the event in Livelox to check access.",
+  "Anslutningen till Livelox är tillfälligt stängd. Försök igen senare.": "The connection to Livelox is temporarily unavailable. Try again later.",
+  "Det gick inte att nå Livelox. Kontrollera nätanslutningen.": "Could not reach Livelox. Check your connection.",
+  "För många anrop till Livelox. Vänta en stund och försök igen.": "Too many requests to Livelox. Wait a moment and try again.",
+  "Livelox kunde inte leverera uppgifterna (HTTP ": "Livelox could not provide the data (HTTP ",
+  "Ogiltigt JSON-svar från Livelox.": "Invalid JSON response from Livelox.",
+  " kontrollpunkter · Klicka på en punkt för att se namnet.": " controls · Click a point to see its name.",
+  "Klicka för att flytta sökcentrum. Dra för att panorera.": "Click to move the search centre. Drag to pan.",
+  "Visa kontroller": "Show controls",
+  "Hämtar din position. Om den inte är tillgänglig används Stockholm.": "Finding your location. If unavailable, Stockholm will be used.",
+  "Platsåtkomst nekades.": "Location access denied.",
+  "Positionen kunde inte hämtas.": "Could not get your location.",
+  " Stockholm används som sökcentrum.": " Using Stockholm as the search centre.",
+  "Din position används som sökcentrum.": "Using your location as the search centre.",
+  "Vald kartpunkt": "Selected location",
+  "Sökcentrum flyttat. Sök igen för att uppdatera listan.": "Search centre moved. Search again to update the list.",
+  "Lösenord?": "Password?",
+  "Inga evenemang hittades": "No events found",
+  "Prova ett längre datumintervall eller en större radie.": "Try a longer date range or a larger radius.",
+  "Datum": "Date",
+  "Evenemang / arrangör": "Event / organiser",
+  "Orientering": "Orienteering",
+  "Löpning": "Running",
+  "Cykel": "Cycling",
+  "Skidor": "Skiing",
+  "Inga klasser hittades": "No classes found",
+  "Du kan fortfarande prova att hämta XML-banor.": "You can still try exporting all controls as GPX.",
+  "Klass": "Class",
+  "Externt ID": "External ID",
+  " banor valda": " courses selected",
+  " vald": " selected",
+  " valda": " selected",
+  " punkter": " points",
+  "Hämta klasser för evenemanget": "Load classes for this event",
+  "Välj sedan en eller flera klasser för GPX.": "Then select one or more classes for GPX export.",
+  " är valt.": " selected.",
+  "Inga klasser valda": "No classes selected",
+  "Välj ett evenemang och hämta dess klasser.": "Select an event and load its classes.",
+  "Slutdatum måste vara samma dag som startdatum eller senare.": "The end date must be on or after the start date.",
+  "Söker i Livelox…": "Searching Livelox…",
+  "Hämtar publicerade evenemang.": "Loading published events.",
+  "Söker evenemang…": "Searching for events…",
+  "Hämtar evenemang… ": "Loading events… ",
+  " hittills.": " so far.",
+  "Hittade ": "Found ",
+  " evenemang.": " events.",
+  " Visar högst 2 000 träffar.": " Showing up to 2,000 results.",
+  " Sökcentrum har flyttats. Sök igen för att uppdatera listan.": " The search centre has moved. Search again to update the list.",
+  "Sökningen misslyckades": "Search failed",
+  "Hämtar klasser…": "Loading classes…",
+  " klasser.": " classes.",
+  "Bana ": "Course ",
+  "Markera en eller flera klasser för GPX.": "Select one or more classes for GPX export.",
+  "Hämtar banor för valda klasser…": "Loading courses for the selected classes…",
+  "Livelox returnerade inga banor för ": "Livelox returned no courses for ",
+  ". Avmarkera klassen för att exportera andra klasser.": ". Deselect this class to export the other classes.",
+  "Inga koordinater för ": "No coordinates for ",
+  " bana": " course",
+  " banor": " courses",
+  " klass": " class",
+  " klasser": " classes",
+  "Välj minst en bana.": "Select at least one course.",
+  "Filen är inte giltig IOF XML.": "This is not a valid IOF XML file.",
+  "Inga kontroller med koordinater hittades.": "No controls with coordinates were found.",
+  "Skapade ": "Created ",
+  " med ": " with ",
+  "Samlar alla kontroller…": "Collecting all controls…",
+  "KMZ-filen är större än 128 MB.": "The KMZ file exceeds 128 MB.",
+  "Filen är inte ett läsbart KMZ-arkiv.": "Cannot read this file as a KMZ archive.",
+  "Skadad fillista i KMZ.": "Damaged file list in KMZ archive.",
+  "Hittar inte kartbilden i KMZ-filen.": "Map image not found in the KMZ file.",
+  "Filen i KMZ är för stor, skadad eller krypterad.": "A file in the KMZ archive is too large, damaged or encrypted.",
+  "Ogiltig filstorlek i KMZ.": "Invalid file size in KMZ archive.",
+  "Okänd komprimering i KMZ-filen.": "Unsupported compression method in KMZ file.",
+  "Skadad fil i KMZ-arkivet.": "Damaged file in KMZ archive.",
+  "KMZ-filen saknar KML.": "The KMZ file contains no KML.",
+  "Kartbilden måste finnas i KMZ-filen.": "The map image must be embedded in the KMZ file.",
+  "Ogiltig ": "Invalid ",
+  "GPX-filen saknar kontrollpunkter (wpt). Välj en fil med kontroller.": "The GPX file contains no waypoints (wpt). Choose a file with controls.",
+  "Ogiltiga koordinater i kartan.": "Invalid map coordinates.",
+  "Kartbildens filnamn saknas.": "Missing map image filename.",
+  "Ogiltiga kartgränser.": "Invalid map bounds.",
+  "Kartan behöver fyra hörn.": "The map needs four corners.",
+  "KMZ-kartan saknar geografiska hörn.": "The KMZ map is missing geographic corner coordinates.",
+  "Kartans hörn bildar ingen giltig yta.": "The map corners do not form a valid area.",
+  "KMZ-filen saknar kartbild (GroundOverlay).": "The KMZ file contains no map image (GroundOverlay).",
+  "Kartbilden är för stor för att visas.": "The map image is too large to display.",
+  "Välj ": "Choose ",
+  "Ange en radie på 3–200 px och en linjebredd på 1–40 px.": "Enter a radius of 3–200 px and a line width of 1–40 px.",
+  " ringar på kartan.": " circles on the map.",
+  " positioner utanför kartan.": " locations outside the map.",
+  "Alla positioner ligger utanför kartan. Kontrollera filvalet.": "All locations are outside the map. Check the selected files.",
+  "Läser kartan och ritar kontroller…": "Reading the map and drawing controls…",
+  "Kontrollera GPX-filen och KMZ-kartan.": "Check the GPX file and KMZ map.",
+  "Din senast skapade GPX är vald. Välj en tom KMZ-karta för samma område.": "Your latest GPX file is selected. Choose a blank KMZ map of the same area.",
+  "Välj en GPX med kontroller och en tom KMZ-karta för samma område.": "Choose a GPX file with controls and a blank KMZ map of the same area.",
+  "Kunde inte skapa PNG-bilden.": "Could not create the PNG image.",
+  "Sök efter evenemang": "Find events",
+  "Välj datum och radie för att söka i Livelox.": "Select dates and a radius to search Livelox.",
+  "Stockholm används som sökcentrum.": "Using Stockholm as the search centre.",
+  "Klass-ID": "Class ID",
+  "Bana 1": "Course 1",
+  "-fil": " file",
+  "-fil.": " file.",
+  " GPX-punkter · ": " GPX points · ",
+  "VirtualPunch – orientering på egen hand": "VirtualPunch – orienteering on your own"
+};
+let language = 'sv';
+try { if(localStorage.getItem('VirtualPunch.language')==='en') language='en'; } catch {}
+const tr = key => language==='en' && Object.hasOwn(english,key) ? english[key] : key;
+
+// Capture only the original interface. Never translate names supplied by the user or Livelox.
+const labels=[];
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){
+  const node=walker.currentNode, original=node.data, key=original.trim();
+  if(Object.hasOwn(english,key))labels.push(()=>node.data=original.replace(key,tr(key)));
+}
+for(const node of document.querySelectorAll('[title],[aria-label]')){
+  for(const attr of ['title','aria-label']){
+    const key=node.getAttribute(attr);
+    if(Object.hasOwn(english,key))labels.push(()=>node.setAttribute(attr,tr(key)));
+  }
+}
+function applyLanguage(){
+  document.documentElement.lang=language;
+  document.title=tr('VirtualPunch – orientering på egen hand');
+  labels.forEach(update=>update());
+  for(const button of $('languages').children)button.setAttribute('aria-pressed',String(button.lang===language));
+  document.querySelector('.notice a[href*="culture="]').search='?culture='+(language==='en'?'en-GB':'sv-SE');
+}
+applyLanguage();
+function messageKey(text){
+  return language==='en' ? Object.keys(english).find(key=>english[key]===text)??text : text;
+}
+function localized(tag,key,cls){
+  const node=el(tag,tr(key),cls);
+  node.dataset.label=key;
+  return node;
+}
+for(const button of $('languages').children)button.onclick=()=>{
+  if(language===button.lang)return;
+  language=button.lang;
+  try { localStorage.setItem('VirtualPunch.language',language); } catch {}
+  applyLanguage();
+  for(const node of document.querySelectorAll('[data-label]'))node.textContent=tr(node.dataset.label);
+  for(const node of document.querySelectorAll('[data-activity]'))node.textContent=node.activityLabel();
+  $('toast').hidden=true;
+  setText('status',currentMessage());
+  updateButtons();
+  draw();
+};
+
 $('help').onclick=()=>{
   $('guide').open=true;
   $('guide').querySelector('summary').focus({preventScroll:true});
@@ -307,15 +554,18 @@ const el = (tag, text, cls) => {
   return node;
 };
 const pick=(item,...keys)=>String(keys.map(k=>item?.[k]).find(v=>v!=null && v!=='')??'');
-const eventID=e=>pick(e,'id','eventId'), eventName=e=>pick(e,'name','eventName','title') || 'Evenemang '+eventID(e);
+const eventID=e=>pick(e,'id','eventId'), eventName=e=>pick(e,'name','eventName','title') || tr('Evenemang ')+eventID(e);
 const classID=c=>pick(c,'id','classId'), className=c=>pick(c,'name','className','shortName') || classID(c);
 const locked=item=>Number(item?.accessMode)===2;
 const slug=name=>encodeURIComponent(name.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'livelox');
 const safe=name=>name.trim().replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,40)||'class';
 const setText=(id,text)=>$(id).textContent=text;
-const number=n=>n.toLocaleString('sv-SE',{maximumFractionDigits:1});
-let timer;
+const number=n=>n.toLocaleString(language==='en'?'en-GB':'sv-SE',{maximumFractionDigits:1});
+let timer,currentMessage=()=>'';
 function status(message,error=false,notify=false){
+  const original=error?messageKey(message):message;
+  currentMessage=typeof message==='function'?message:()=>tr(original);
+  message=currentMessage();
   clearTimeout(timer);
   $('toast').hidden=true;
   $('status').classList.toggle('error',error);
@@ -330,7 +580,7 @@ function status(message,error=false,notify=false){
 function empty(id,icon,title,detail){
   const area=el('div',null,'empty');
   area.innerHTML='<svg><use href="#'+icon+'"/></svg>';
-  area.append(el('b',title),el('span',detail));
+  area.append(localized('b',title),localized('span',messageKey(detail)));
   $(id).replaceChildren(area);
 }
 const workerURL='https://virtualpunch-api.jan-g-bergman.workers.dev/api';
@@ -340,21 +590,21 @@ async function request(data,signal){
     res=await fetch(workerURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal});
   }catch(e){
     if(signal?.aborted)throw e;
-    throw Error('Kunde inte nå VirtualPunch. Kontrollera anslutningen och försök igen.');
+    throw Error(tr('Kunde inte nå VirtualPunch. Kontrollera anslutningen och försök igen.'));
   }
   if(!res.ok){
-    if((await res.text()).includes('InvalidPassword'))throw Error('Livelox kräver lösenord. Öppna i Livelox för att se behörigheten.');
-    if(res.status===401||res.status===503)throw Error('Anslutningen till Livelox är tillfälligt stängd. Försök igen senare.');
-    if(res.status===502)throw Error('Det gick inte att nå Livelox. Kontrollera nätanslutningen.');
-    if(res.status===429)throw Error('För många anrop till Livelox. Vänta en stund och försök igen.');
-    throw Error('Livelox kunde inte leverera uppgifterna (HTTP '+res.status+').');
+    if((await res.text()).includes('InvalidPassword'))throw Error(tr('Livelox kräver lösenord. Öppna i Livelox för att se behörigheten.'));
+    if(res.status===401||res.status===503)throw Error(tr('Anslutningen till Livelox är tillfälligt stängd. Försök igen senare.'));
+    if(res.status===502)throw Error(tr('Det gick inte att nå Livelox. Kontrollera nätanslutningen.'));
+    if(res.status===429)throw Error(tr('För många anrop till Livelox. Vänta en stund och försök igen.'));
+    throw Error(tr('Livelox kunde inte leverera uppgifterna (HTTP ')+res.status+').');
   }
   return res;
 }
 async function api(path,params,signal){
   const res=await request({path,params},signal);
   if(path.endsWith('/iofxml'))return res.blob();
-  try{return await res.json();}catch{throw Error('Ogiltigt JSON-svar från Livelox.');}
+  try{return await res.json();}catch{throw Error(tr('Ogiltigt JSON-svar från Livelox.'));}
 }
 
 const stockholm={lat:59.3293,lon:18.0686};
@@ -459,12 +709,12 @@ function draw(){
   const len=base*([5,2,1].find(i=>base*i<=target)||1);
   $('scale').style.width=len/mpp(view.lat)+'px';
   setText('scale',len>=1000?number(len/1000)+' km':number(len)+' m');
-  setText('hint',showPoints?points.length+' kontrollpunkter · Klicka på en punkt för att se namnet.':'Klicka för att flytta sökcentrum. Dra för att panorera.');
+  setText('hint',showPoints?points.length+tr(points.length===1?' kontrollpunkt · Klicka på en punkt för att se namnet.':' kontrollpunkter · Klicka på en punkt för att se namnet.'):tr('Klicka för att flytta sökcentrum. Dra för att panorera.'));
   setText('zoomLevel','Zoom '+z);
   $('minus').disabled=z<=3;$('plus').disabled=z>=16;
   $('back').hidden=!showPoints;
-  if(!showPoints&&points.length){$('back').hidden=false;setText('back','Visa kontroller');}
-  else setText('back','Visa sökområde');
+  if(!showPoints&&points.length){$('back').hidden=false;setText('back',tr('Visa kontroller'));}
+  else setText('back',tr('Visa sökområde'));
 }
 function fit(){
   autoFit=true;
@@ -494,7 +744,7 @@ $('back').onclick=()=>{showPoints=!showPoints;fit();};
 $('radius').oninput=()=>{if($('radius').validity.valid){showPoints=false;fit();}};
 function chooseOrigin(p,name,message,keepZoom=false){
   positionRun++;origin=p;
-  setText('place',name);setText('coords',p.lat.toFixed(6)+', '+p.lon.toFixed(6));
+  $('place').dataset.label=name;setText('place',tr(name));setText('coords',p.lat.toFixed(6)+', '+p.lon.toFixed(6));
   $('locate').disabled=false;
   if(keepZoom){autoFit=false;view=p;redraw();}
   else if(!showPoints)fit();
@@ -503,9 +753,9 @@ function chooseOrigin(p,name,message,keepZoom=false){
 function locate(){
   const run=++positionRun;
   $('locate').disabled=true;
-  status('Hämtar din position. Om den inte är tillgänglig används Stockholm.');
+  status(()=>tr('Hämtar din position. Om den inte är tillgänglig används Stockholm.'));
   const fallback=err=>{
-    if(positionRun===run)chooseOrigin(stockholm,'Stockholm',(err?.code===1?'Platsåtkomst nekades.':'Positionen kunde inte hämtas.')+' Stockholm används som sökcentrum.');
+    if(positionRun===run)chooseOrigin(stockholm,'Stockholm',()=>(err?.code===1?tr('Platsåtkomst nekades.'):tr('Positionen kunde inte hämtas.'))+tr(' Stockholm används som sökcentrum.'));
   };
   if(!navigator.geolocation)return fallback();
   try{
@@ -513,7 +763,7 @@ function locate(){
       if(positionRun!==run)return;
       const p=coordinates(coords.latitude,coords.longitude);
       if(!p)return fallback();
-      chooseOrigin(p,'Min position','Din position används som sökcentrum.');
+      chooseOrigin(p,'Min position',()=>tr('Din position används som sökcentrum.'));
     },fallback,{timeout:10000,maximumAge:60000});
   }catch{fallback();}
 }
@@ -535,7 +785,7 @@ map.onpointermove=e=>{
   if(Math.hypot(dx,dy)>4)drag.moved=true;
   if(drag.moved){autoFit=false;map.style.cursor='grabbing';view=unproject(drag.center.x-dx,drag.center.y-dy);redraw();}
 };
-function manual(p){chooseOrigin(p,'Vald kartpunkt','Sökcentrum flyttat. Sök igen för att uppdatera listan.',true);}
+function manual(p){chooseOrigin(p,'Vald kartpunkt',()=>tr('Sökcentrum flyttat. Sök igen för att uppdatera listan.'),true);}
 map.onpointerup=e=>{
   if(e.pointerId!==drag?.id)return;
   const moved=drag.moved;drag=null;map.style.cursor='';
@@ -564,7 +814,7 @@ new ResizeObserver(()=>autoFit?fit():redraw()).observe(map);
 
 function table(id,headers){
   const t=el('table'),head=t.createTHead().insertRow();
-  for(const name of headers)head.append(el('th',name,name==='Deltagare'||name==='Avstånd'?'number':''));
+  for(const name of headers)head.append(localized('th',name,name==='Deltagare'||name==='Avstånd'?'number':''));
   $(id).replaceChildren(t);
   return t.createTBody();
 }
@@ -574,7 +824,7 @@ function cell(row,text,cls){
 function info(row,title,detail,isLocked){
   const td=cell(row);td.append(el('b',title));
   if(detail)td.append(el('small',detail));
-  if(isLocked)td.append(el('small','Lösenord?','lock'));
+  if(isLocked)td.append(localized('small','Lösenord?','lock'));
 }
 function eventTable(){
   setText('nEvents',events.length);
@@ -588,8 +838,11 @@ function eventTable(){
     if(end&&end!==start)date.append(el('small','– '+end));
     const org=e.organisers?.map(item=>item.name).filter(Boolean).join(', ')||pick(e,'organizer','organizerName','clubName');
     const t=e.activityType;
-    const type=typeof t==='object'?pick(t,'name','text','title'):['Orientering','Löpning','Cykel','Skidor'][t]??t;
-    info(row,eventName(e),[org,type,eventID(e)?'ID '+eventID(e):''].filter(Boolean).join(' · '),locked(e));
+    const activityLabel=()=>{const type=typeof t==='object'?pick(t,'name','text','title'):['Orientering','Löpning','Cykel','Skidor'][t]??t;
+    return [org,tr(type),eventID(e)?'ID '+eventID(e):''].filter(Boolean).join(' · ');};
+    info(row,eventName(e),activityLabel(),locked(e));
+    const activity=row.querySelector('small:not(.lock)');
+    if(activity){activity.dataset.activity='';activity.activityLabel=activityLabel;}
     cell(row,pick(e,'participantCount')||'–','number');
     cell(row,e.distanceText||'–','number');
     row.onclick=()=>selectEvent(e);
@@ -613,6 +866,7 @@ function classTable(){
     };
   }
 }
+const pointCount=n=>n+tr(n===1?' punkt':' punkter');
 function updateButtons(){
   $('viewEvent').disabled=!eventID(selected);
   $('classesBtn').disabled=!selected||!!detailsRun;
@@ -620,9 +874,9 @@ function updateButtons(){
   $('viewer').disabled=!classID(chosen().at(-1))||!eventID(selected);
   $('export').disabled=!points.length;
   $('variants').disabled=!variants.length;
-  setText('variantLabel',indices.size>1?indices.size+' banor valda':variants[[...indices][0]]||'Välj bana');
+  setText('variantLabel',indices.size>1?indices.size+tr(' banor valda'):variants[[...indices][0]]?.()||tr('Välj bana'));
   $('variantLabel').title=$('variantLabel').textContent;
-  setText('chosen',checked.size?checked.size+(checked.size===1?' vald':' valda')+' · '+points.length+' punkter':selected?eventName(selected):'');
+  setText('chosen',checked.size?checked.size+(checked.size===1?tr(' vald'):tr(' valda'))+' · '+pointCount(points.length):selected?eventName(selected):'');
   $('chosen').title=selected?eventName(selected):'';
 }
 function resetCourses(){
@@ -642,7 +896,7 @@ function selectEvent(e,scroll=false){
   setText('nClasses',0);
   if(e){
     empty('classes','route','Hämta klasser för evenemanget','Välj sedan en eller flera klasser för GPX.');
-    status(eventName(e)+' är valt.');
+    status(()=>eventName(e)+tr(' är valt.'));
   }else empty('classes','route','Inga klasser valda','Välj ett evenemang och hämta dess klasser.');
 }
 function eventItems(data){
@@ -662,7 +916,7 @@ function cancelSearch(){searchRun?.abort();searchRun=null;$('go').disabled=false
 $('filters').onsubmit=async ev=>{
   ev.preventDefault();
   const from=$('from').value,to=$('to').value;
-  if(from&&to&&to<from)return status('Slutdatum måste vara samma dag som startdatum eller senare.',true);
+  if(from&&to&&to<from)return status(()=>tr('Slutdatum måste vara samma dag som startdatum eller senare.'),true);
   const center=origin,params={onlyPublished:true,includeClasses:false,includeProperties:false,onlyHavingValidMapAndCourses:true,
     cultureCode:'sv-SE',latitude:center.lat.toFixed(4),longitude:center.lon.toFixed(4),radius:Math.round(radius()*1000),
     sorting:$('sort').value+':'+$('order').value};
@@ -673,7 +927,7 @@ $('filters').onsubmit=async ev=>{
   $('go').disabled=true;
   events=[];selectEvent(null);fit();setText('nEvents',0);
   empty('events','search','Söker i Livelox…','Hämtar publicerade evenemang.');
-  status('Söker evenemang…');
+  status(()=>tr('Söker evenemang…'));
   try{
     const found=[];
     for(let i=0;i<20;i++){
@@ -686,24 +940,24 @@ $('filters').onsubmit=async ev=>{
         found.push({...item,center:pos,distanceText:dist});
       }
       if(items.length<100)break;
-      status('Hämtar evenemang… '+found.length+' hittills.');
+      status(()=>tr('Hämtar evenemang… ')+found.length+tr(' hittills.'));
     }
     events=found;eventTable();redraw();
-    status('Hittade '+events.length+' evenemang.'+(events.length>=2000?' Visar högst 2 000 träffar.':'')+(center!==origin?' Sökcentrum har flyttats. Sök igen för att uppdatera listan.':''));
+    status(()=>tr('Hittade ')+events.length+(events.length===1 && language==='en'?' event.':tr(' evenemang.'))+(events.length>=2000?tr(' Visar högst 2 000 träffar.'):'')+(center!==origin?tr(' Sökcentrum har flyttats. Sök igen för att uppdatera listan.'):''));
   }catch(err){
     if(searchRun===run){empty('events','search','Sökningen misslyckades',err.message);status(err.message,true);}
   }finally{if(searchRun===run)cancelSearch();}
 };
 $('classesBtn').onclick=async()=>{
   const e=selected,run=detailsRun=new AbortController();
-  status('Hämtar klasser…');updateButtons();
+  status(()=>tr('Hämtar klasser…'));updateButtons();
   try{
     const data=await api('events/'+eventID(e),{includeClasses:true,cultureCode:'sv-SE'},run.signal);
     if(detailsRun!==run)return;
     const list=[data.classes,data.eventClasses,data.orienteeringClasses].find(Array.isArray)||[];
     Object.assign(e,data);
     classes=list.filter(c=>classID(c));checked.clear();resetCourses();classTable();
-    status('Hittade '+classes.length+' klasser.');
+    status(()=>tr('Hittade ')+classes.length+tr(classes.length===1?' klass.':' klasser.'));
   }catch(err){if(detailsRun===run)status(err.message,true);}
   finally{if(detailsRun===run){detailsRun=null;updateButtons();}}
 };
@@ -738,7 +992,7 @@ function readCourses(data){
       }
       find(course);
     }
-    const label=Array.isArray(data)?(i+1)+'. '+(course.name||'Bana '+(i+1))+(typeof course.length==='number'?', '+Math.trunc(course.length)+' m':''):'Bana 1';
+    const label=()=>Array.isArray(data)?(i+1)+'. '+(course.name||tr('Bana ')+(i+1))+(typeof course.length==='number'?', '+Math.trunc(course.length)+' m':''):tr('Bana 1');
     const pts=controls.flatMap((ctrl,j)=>{
       const p=positionOf(ctrl);
       const code=pick(ctrl?.control||ctrl,'controlCode','code','name','text','label')||'Control '+(j+1);
@@ -761,14 +1015,14 @@ let groups=[];
 async function refreshCourses(){
   resetCourses();
   const run=selectionRun,items=chosen();
-  if(!items.length){status('Markera en eller flera klasser för GPX.');return;}
-  status('Hämtar banor för valda klasser…');
+  if(!items.length){status(()=>tr('Markera en eller flera klasser för GPX.'));return;}
+  status(()=>tr('Hämtar banor för valda klasser…'));
   try{
     const loaded=[];
     for(const c of items){
       const courses=await coursesFor(c);
       if(run!==selectionRun)return;
-      if(!courses.length)throw Error('Livelox returnerade inga banor för '+className(c)+'. Avmarkera klassen för att exportera andra klasser.');
+      if(!courses.length)throw Error(tr('Livelox returnerade inga banor för ')+className(c)+tr('. Avmarkera klassen för att exportera andra klasser.'));
       loaded.push({c,courses});
     }
     groups=loaded;
@@ -781,17 +1035,18 @@ function renderCourses(){
   let error='';
   for(const {c,courses} of groups){
     if(courses.some((_,i)=>indices.has(i)))used++;
-    courses.forEach(({label,pts},i)=>{
+    courses.forEach(({label:courseLabel,pts},i)=>{
+      const label=courseLabel();
       if(!indices.has(i))return;
-      if(!pts.length)error='Inga koordinater för '+className(c)+' – '+label+'.';
+      if(!pts.length)error=tr('Inga koordinater för ')+className(c)+' – '+label+'.';
       count++;
       pts.forEach((p,j)=>merged.push({...p,index:j+1,name:className(c)+' '+label+' '+p.code}));
     });
   }
   points=error?[]:merged;showPoints=points.length>0;
   fit();updateButtons();
-  const summary=points.length+' punkter · '+count+(count===1?' bana':' banor')+' · '+used+(used===1?' klass':' klasser');
-  status(error||(count?summary:'Välj minst en bana.'),!!error);
+  const summary=()=>pointCount(points.length)+' · '+count+(count===1?tr(' bana'):tr(' banor'))+' · '+used+(used===1?tr(' klass'):tr(' klasser'));
+  status(()=>error||(count?summary():tr('Välj minst en bana.')),!!error);
 }
 function options(){
   $('options').replaceChildren();
@@ -799,7 +1054,7 @@ function options(){
     const line=el('label'),box=el('input');
     box.type='checkbox';box.checked=indices.has(i);
     box.onchange=()=>{if(box.checked)indices.add(i);else indices.delete(i);renderCourses();};
-    line.append(box,el('span',label));$('options').append(line);
+    line.append(box,el('span',label()));$('options').append(line);
   });
 }
 $('variants').onclick=()=>{options();$('courseDialog').showModal();};
@@ -809,7 +1064,7 @@ $('done').onclick=()=>$('courseDialog').close();
 
 function parseXML(text,name){
   const doc=new DOMParser().parseFromString(text,'application/xml');
-  if(doc.querySelector('parsererror')||doc.doctype)throw Error('Filen är inte giltig IOF XML.');
+  if(doc.querySelector('parsererror')||doc.doctype)throw Error(tr('Filen är inte giltig IOF XML.'));
   const nodes=tag=>Array.from(doc.getElementsByTagNameNS('*',tag));
   const child=(node,tag)=>Array.from(node?.children||[]).find(c=>c.localName===tag);
   const value=(node,tag)=>child(node,tag)?.textContent.trim()||'';
@@ -838,7 +1093,7 @@ function xmlEscape(s){
 }
 let lastGPX=null;
 function saveGPX(pts,name,title){
-  if(!pts.length)return status('Inga kontroller med koordinater hittades.',true);
+  if(!pts.length)return status(()=>tr('Inga kontroller med koordinater hittades.'),true);
   const ns='http://www.topografix.com/GPX/1/1';
   const lines=['<?xml version="1.0" encoding="utf-8"?>',
     '<gpx version="1.1" creator="VirtualPunch" xmlns="'+ns+'" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="'+ns+' '+ns+'/gpx.xsd">',
@@ -851,7 +1106,7 @@ function saveGPX(pts,name,title){
   lines.push('</gpx>');
   lastGPX=new File([lines.join('\n')],name,{type:'application/gpx+xml'});
   download(lastGPX,name);
-  status('Skapade '+name+' med '+pts.length+' punkter.',false,true);
+  status(()=>tr('Skapade ')+name+tr(' med ')+pointCount(pts.length)+'.',false,true);
 }
 $('export').onclick=()=>{
   const list=chosen(),c=list[0];
@@ -861,7 +1116,7 @@ $('export').onclick=()=>{
 };
 $('saveAll').onclick=async()=>{
   const id=eventID(selected),run=xmlRun=new AbortController();
-  status('Samlar alla kontroller…');updateButtons();
+  status(()=>tr('Samlar alla kontroller…'));updateButtons();
   try{
     if(!xmlData){
       const blob=await api('orienteering/courses/iofxml',{eventId:id,includeControls:true,includeClassConnections:true,includeClasses:true},run.signal);
@@ -884,27 +1139,27 @@ function crc32(bytes){
   return (n^0xffffffff)>>>0;
 }
 async function readArchive(file){
-  if(file.size>128*1024*1024)throw Error('KMZ-filen är större än 128 MB.');
+  if(file.size>128*1024*1024)throw Error(tr('KMZ-filen är större än 128 MB.'));
   const bytes=await file.arrayBuffer(),v=new DataView(bytes);
   const u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
   const decoder=new TextDecoder();
   let end=v.byteLength-22;
   const min=Math.max(0,end-65535);
   while(end>=min&&u32(end)!==0x06054b50)end--;
-  if(end<min)throw Error('Filen är inte ett läsbart KMZ-arkiv.');
+  if(end<min)throw Error(tr('Filen är inte ett läsbart KMZ-arkiv.'));
   const entries=new Map();
   let off=u32(end+16);
   for(let n=0;n<u16(end+10);n++){
-    if(u32(off)!==0x02014b50)throw Error('Skadad fillista i KMZ.');
+    if(u32(off)!==0x02014b50)throw Error(tr('Skadad fillista i KMZ.'));
     const len=u16(off+28),name=decoder.decode(new Uint8Array(bytes,off+46,len));
     entries.set(name,off);
     off+=46+len+u16(off+30)+u16(off+32);
   }
   async function extract(name,max){
     const pos=entries.get(name);
-    if(pos===undefined)throw Error('Hittar inte kartbilden i KMZ-filen.');
+    if(pos===undefined)throw Error(tr('Hittar inte kartbilden i KMZ-filen.'));
     const local=u32(pos+42),method=u16(pos+10),size=u32(pos+24);
-    if(size>max||u32(local)!==0x04034b50||u16(pos+8)&1)throw Error('Filen i KMZ är för stor, skadad eller krypterad.');
+    if(size>max||u32(local)!==0x04034b50||u16(pos+8)&1)throw Error(tr('Filen i KMZ är för stor, skadad eller krypterad.'));
     const start=local+30+u16(local+26)+u16(local+28);
     let data=new Uint8Array(bytes,start,u32(pos+20));
     if(method===8){
@@ -914,19 +1169,19 @@ async function readArchive(file){
       for(;;){
         const {done,value}=await reader.read();
         if(done)break;
-        if(offset+value.length>size){await reader.cancel();throw Error('Ogiltig filstorlek i KMZ.');}
+        if(offset+value.length>size){await reader.cancel();throw Error(tr('Ogiltig filstorlek i KMZ.'));}
         data.set(value,offset);offset+=value.length;
       }
-    }else if(method!==0)throw Error('Okänd komprimering i KMZ-filen.');
-    if(data.length!==size||crc32(data)!==u32(pos+16))throw Error('Skadad fil i KMZ-arkivet.');
+    }else if(method!==0)throw Error(tr('Okänd komprimering i KMZ-filen.'));
+    if(data.length!==size||crc32(data)!==u32(pos+16))throw Error(tr('Skadad fil i KMZ-arkivet.'));
     return data;
   }
   const main=entries.has('doc.kml')?'doc.kml':[...entries.keys()].find(n=>/\.kml$/i.test(n));
-  if(!main)throw Error('KMZ-filen saknar KML.');
+  if(!main)throw Error(tr('KMZ-filen saknar KML.'));
   const xml=decoder.decode(await extract(main,4*1024*1024));
   return {xml,async image(href){
     const path=new URL(href,new URL(main,'https://kmz.invalid/'));
-    if(path.origin!=='https://kmz.invalid')throw Error('Kartbilden måste finnas i KMZ-filen.');
+    if(path.origin!=='https://kmz.invalid')throw Error(tr('Kartbilden måste finnas i KMZ-filen.'));
     const name=decodeURIComponent(path.pathname.slice(1));
     const data=await extract(name,128*1024*1024);
     return createImageBitmap(new Blob([data]));
@@ -934,7 +1189,7 @@ async function readArchive(file){
 }
 function readXML(text,type){
   const doc=new DOMParser().parseFromString(text,'application/xml');
-  if(doc.querySelector('parsererror')||doc.doctype)throw Error('Ogiltig '+type+'-fil.');
+  if(doc.querySelector('parsererror')||doc.doctype)throw Error(tr('Ogiltig ')+type+tr('-fil.'));
   return doc;
 }
 function gpxControls(text){
@@ -945,11 +1200,11 @@ function gpxControls(text){
     if(!p)continue;
     count++;unique.set(p.lat+','+p.lon,p);
   }
-  if(!count)throw Error('GPX-filen saknar kontrollpunkter (wpt). Välj en fil med kontroller.');
+  if(!count)throw Error(tr('GPX-filen saknar kontrollpunkter (wpt). Välj en fil med kontroller.'));
   return {count,positions:[...unique.values()]};
 }
 function metric(lon,lat){
-  if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>=90)throw Error('Ogiltiga koordinater i kartan.');
+  if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>=90)throw Error(tr('Ogiltiga koordinater i kartan.'));
   return [6378137*lon*radians,6378137*Math.asinh(Math.tan(lat*radians))];
 }
 function mapGeometry(overlay){
@@ -957,12 +1212,12 @@ function mapGeometry(overlay){
   const get=(node,key)=>child(node,key)?.textContent.trim();
   const box=child(overlay,'LatLonBox'),quad=child(overlay,'LatLonQuad');
   const href=get(child(overlay,'Icon')||overlay,'href');
-  if(!href)throw Error('Kartbildens filnamn saknas.');
+  if(!href)throw Error(tr('Kartbildens filnamn saknas.'));
   if(box){
     const keys=['north','south','east','west','rotation'];
     const values=keys.map(k=>Number(get(box,k)??(k==='rotation'?0:NaN)));
     const [n,s,e,w,rotation]=values;
-    if(!values.every(Number.isFinite)||n<=s||e<=w)throw Error('Ogiltiga kartgränser.');
+    if(!values.every(Number.isFinite)||n<=s||e<=w)throw Error(tr('Ogiltiga kartgränser.'));
     const [cx,cy]=metric((e+w)/2,(n+s)/2);
     const [right,top]=metric(e,n),[left,bottom]=metric(w,s);
     const a=(right-left)/2,b=(top-bottom)/2,c=Math.cos(rotation*radians),d=Math.sin(rotation*radians);
@@ -971,11 +1226,11 @@ function mapGeometry(overlay){
   }
   if(quad){
     const pairs=(get(quad,'coordinates')||'').split(/\s+/).map(s=>s.split(',').slice(0,2).map(Number));
-    if(pairs.length!==4)throw Error('Kartan behöver fyra hörn.');
+    if(pairs.length!==4)throw Error(tr('Kartan behöver fyra hörn.'));
     const corners=pairs.map(([lon,lat])=>metric(lon,lat)).reverse();
     return {href,corners};
   }
-  throw Error('KMZ-kartan saknar geografiska hörn.');
+  throw Error(tr('KMZ-kartan saknar geografiska hörn.'));
 }
 // Lös perspektivtransformen från kartans fyra hörn till bildpunkter.
 // Lokala koordinater minskar avrundningsfel för små kartområden.
@@ -993,7 +1248,7 @@ function pixelTransform(corners,w,h){
     for(let j=i+1;j<8;j++)if(Math.abs(rows[j][i])>Math.abs(rows[best][i]))best=j;
     [rows[i],rows[best]]=[rows[best],rows[i]];
     const div=rows[i][i];
-    if(Math.abs(div)<1e-12)throw Error('Kartans hörn bildar ingen giltig yta.');
+    if(Math.abs(div)<1e-12)throw Error(tr('Kartans hörn bildar ingen giltig yta.'));
     for(let k=i;k<9;k++)rows[i][k]/=div;
     for(let j=0;j<8;j++)if(j!==i){
       const factor=rows[j][i];
@@ -1008,12 +1263,12 @@ function pixelTransform(corners,w,h){
 }
 async function loadMap(file){
   const zip=await readArchive(file),doc=readXML(zip.xml,'KML');
-  let error=Error('KMZ-filen saknar kartbild (GroundOverlay).');
+  let error=Error(tr('KMZ-filen saknar kartbild (GroundOverlay).'));
   for(const layer of doc.getElementsByTagNameNS('*','GroundOverlay')){
     try{
       const {href,corners}=mapGeometry(layer);
       const image=await zip.image(href);
-      if(image.width*image.height>80000000){image.close();throw Error('Kartbilden är för stor för att visas.');}
+      if(image.width*image.height>80000000){image.close();throw Error(tr('Kartbilden är för stor för att visas.'));}
       return {image,toPixel:pixelTransform(corners,image.width,image.height)};
     }catch(err){error=err;}
   }
@@ -1032,14 +1287,14 @@ function clearPreview(){
   plot?.image.close();plot=null;
   $('png').disabled=true;result.hidden=true;result.width=result.height=1;
   $('paperEmpty').hidden=false;
-  setText('paperEmpty','Välj en GPX-fil och en KMZ-karta.');
-  setText('mapSize','Förhandsvisning');
+  setText('paperEmpty',tr('Välj en GPX-fil och en KMZ-karta.'));
+  setText('mapSize',tr('Förhandsvisning'));
   for(const id of ['less','more','actual','fitPaper'])$(id).disabled=true;
   plotStatus('');
 }
 function updateFileNames(){
   for(const ext of ['gpx','kmz']){
-    const label=files[ext]?.name||'Välj '+ext.toUpperCase()+'-fil';
+    const label=files[ext]?.name||tr('Välj ')+ext.toUpperCase()+tr('-fil');
     setText(ext+'Name',label);
   }
 }
@@ -1070,7 +1325,7 @@ function paintRings(){
   if(!plot)return;
   $('png').disabled=true;
   if(!$('ringRadius').checkValidity()||!$('ringWidth').checkValidity()){
-    plotStatus('Ange en radie på 3–200 px och en linjebredd på 1–40 px.',true);return;
+    plotStatus(tr('Ange en radie på 3–200 px och en linjebredd på 1–40 px.'),true);return;
   }
   const radius=$('ringRadius').valueAsNumber,width=$('ringWidth').valueAsNumber;
   const {image,pixels,count}=plot,context=result.getContext('2d');
@@ -1084,9 +1339,9 @@ function paintRings(){
     drawn++;
   }
   const outside=pixels.length-drawn;
-  const description=count+' GPX-punkter · '+drawn+' ringar på kartan.'+
-    (outside?' '+outside+' positioner utanför kartan.':'');
-  plotStatus(drawn?description:'Alla positioner ligger utanför kartan. Kontrollera filvalet.',!drawn);
+  const description=count+tr(' GPX-punkter · ')+drawn+tr(' ringar på kartan.')+
+    (outside?' '+outside+tr(' positioner utanför kartan.'):'');
+  plotStatus(drawn?description:tr('Alla positioner ligger utanför kartan. Kontrollera filvalet.'),!drawn);
   $('png').disabled=!drawn;
 }
 $('ringRadius').oninput=$('ringWidth').oninput=paintRings;
@@ -1094,7 +1349,7 @@ async function previewFiles(){
   clearPreview();updateFileNames();
   if(!files.gpx||!files.kmz)return;
   const id=renderId;
-  setText('paperEmpty','Läser kartan och ritar kontroller…');
+  setText('paperEmpty',tr('Läser kartan och ritar kontroller…'));
   try{
     const {gpx,kmz}=files;
     const {count,positions}=gpxControls(await gpx.text());
@@ -1110,13 +1365,13 @@ async function previewFiles(){
     if(id!==renderId)return;
     clearPreview();
     plotStatus(err.message,true);
-    setText('paperEmpty','Kontrollera GPX-filen och KMZ-kartan.');
+    setText('paperEmpty',tr('Kontrollera GPX-filen och KMZ-kartan.'));
   }
 }
 function latestFiles(){
   files.gpx=lastGPX;
   files.kmz=null;
-  setText('fileHint',lastGPX?'Din senast skapade GPX är vald. Välj en tom KMZ-karta för samma område.':'Välj en GPX med kontroller och en tom KMZ-karta för samma område.');
+  setText('fileHint',lastGPX?tr('Din senast skapade GPX är vald. Välj en tom KMZ-karta för samma område.'):tr('Välj en GPX med kontroller och en tom KMZ-karta för samma område.'));
   previewFiles();
 }
 for(const type of ['gpx','kmz']){
@@ -1137,15 +1392,15 @@ $('png').onclick=async()=>{
   try{
     const blob=await new Promise(resolve=>result.toBlob(resolve,'image/png'));
     if(id!==renderId)return;
-    if(!blob)throw Error('Kunde inte skapa PNG-bilden.');
-    download(blob,name);plotStatus('Skapade '+name);
+    if(!blob)throw Error(tr('Kunde inte skapa PNG-bilden.'));
+    download(blob,name);plotStatus(tr('Skapade ')+name);
   }catch(err){plotStatus(err.message,true);}
   finally{if(id===renderId)$('png').disabled=false;}
 };
 
 empty('events','search','Sök efter evenemang','Välj datum och radie för att söka i Livelox.');
 selectEvent(null);
-chooseOrigin(stockholm,'Stockholm','Stockholm används som sökcentrum.');
+chooseOrigin(stockholm,'Stockholm',()=>tr('Stockholm används som sökcentrum.'));
 locate();
 </script>
 </body></html>
